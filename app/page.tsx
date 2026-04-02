@@ -1,5 +1,6 @@
 "use client";
 
+import SplittingText from "@/components/ui/splitting-text";
 import {
   motion,
   useScroll,
@@ -12,10 +13,18 @@ export default function Home() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hovered, setHovered] = useState(false);
 
-  // scroll animation
-  const { scrollYProgress } = useScroll();
-  const scale = useTransform(scrollYProgress, [0.2, 0.5], [0.9, 1]);
-  const opacity = useTransform(scrollYProgress, [0.2, 0.5], [0.5, 1]);
+  // 👇 Track scroll relative to HERO
+  const heroRef = useRef(null);
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+
+  // 👇 Zoom out + fade while scrolling down
+  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.6]);
+  const opacity = useTransform(scrollYProgress, [0, 1], [1, 0]);
+  const y = useTransform(scrollYProgress, [0, 1], [0, -100]);
 
   const scrollToValues = () => {
     const section = document.getElementById("values");
@@ -38,7 +47,6 @@ export default function Home() {
     }
   };
 
-  // ✅ Type-safe animation
   const fadeUp: Variants = {
     hidden: { opacity: 0, y: 60 },
     show: {
@@ -46,7 +54,7 @@ export default function Home() {
       y: 0,
       transition: {
         duration: 0.8,
-        ease: [0.25, 0.1, 0.25, 1], // smoother than "easeOut"
+        ease: [0.25, 0.1, 0.25, 1],
       },
     },
   };
@@ -56,20 +64,33 @@ export default function Home() {
 
       {/* HERO */}
       <motion.section
+        ref={heroRef}
         variants={fadeUp}
         initial="hidden"
         animate="show"
         className="w-full bg-[#0E120E] text-[#B68A2D] min-h-screen flex flex-col justify-center px-7 md:px-20 relative"
       >
         <div className="w-full flex flex-col md:flex-row justify-between items-center">
-          <div className="max-w-4xl">
-            <h1 className="text-4xl md:text-7xl font-bold leading-tight">
-              Precision Software <br />
-              & Designs. <br />
-              Leading the <br />
-              digital Charge
+          
+          {/* 🔥 Scroll Animated Wrapper */}
+          <motion.div
+            style={{ scale, opacity, y }}
+            className="max-w-4xl"
+          >
+            <h1 className="text-4xl md:text-7xl font-bold leading-tight overflow-hidden">
+              <SplittingText
+                text={[
+                  "Precision Software",
+                  "& Designs.",
+                  "Leading the",
+                  "digital Charge",
+                ]}
+                type="lines"
+                inView
+                delay={200}
+              />
             </h1>
-          </div>
+          </motion.div>
 
           <a
             href="/get-started"
@@ -93,9 +114,7 @@ export default function Home() {
       {/* VIDEO SECTION */}
       <section className="w-full bg-[#A8902A] py-20 flex justify-center">
         <div className="w-full max-w-[1400px] px-4 flex justify-center items-center">
-          
           <motion.div
-            style={{ scale, opacity }}
             className="w-full max-w-5xl lg:max-w-6xl overflow-hidden cursor-pointer"
             onMouseEnter={handleEnter}
             onMouseLeave={handleLeave}
@@ -114,11 +133,10 @@ export default function Home() {
               }`}
             />
           </motion.div>
-
         </div>
       </section>
 
-      {/* VALUES SECTION */}
+      {/* VALUES */}
       <motion.section
         id="values"
         variants={fadeUp}
@@ -141,19 +159,19 @@ export default function Home() {
           {[
             {
               title: "1. Purpose",
-              text: "We build technology that creates meaningful impact solving real problems and contributing positively.",
+              text: "We build technology that creates meaningful impact.",
             },
             {
               title: "2. Principles",
-              text: "We act with integrity, honesty, and accountability making decisions based on strong ethical foundations.",
+              text: "We act with integrity, honesty, and accountability.",
             },
             {
-              title: "3. People (Love & Cooperation)",
-              text: "We put people first treating everyone with respect and compassion. We value cooperation.",
+              title: "3. People",
+              text: "We value respect, compassion, and cooperation.",
             },
             {
               title: "4. Performance",
-              text: "We pursue excellence through high standards and continuous improvement delivering reliable solutions.",
+              text: "We pursue excellence and continuous improvement.",
             },
           ].map((item, i) => (
             <motion.div

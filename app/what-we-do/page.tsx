@@ -1,8 +1,5 @@
+import WhatWeDo from "@/components/WhatWeDo";
 
-function page() {
-  return (
-    <div>What we do</div>
-  )
+export default function Page() {
+  return <WhatWeDo />;
 }
-
-export default page
