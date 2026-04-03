@@ -1,6 +1,8 @@
 "use client";
 
 import SplittingText from "@/components/ui/splitting-text";
+import TextGenerateEffect from "@/components/ui/text-generate-effect";
+
 import {
   motion,
   useScroll,
@@ -20,6 +22,7 @@ import {
   FaFilm,
   FaGithub,
   FaJs,
+  FaLayerGroup,
   FaNodeJs,
   FaPenNib,
   FaPhotoVideo,
@@ -42,22 +45,7 @@ import { AiOutlineDatabase } from "react-icons/ai";
 import { TbBrandReactNative } from "react-icons/tb";
 import { VscAzure } from "react-icons/vsc";
 
-// 🔥 READING EFFECT COMPONENT
-const ReadingText = ({ children }: { children: string }) => {
-  return (
-    <motion.p
-      initial={{ backgroundSize: "0% 100%" }}
-      whileInView={{ backgroundSize: "100% 100%" }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{ duration: 1.8, ease: [0.22, 1, 0.36, 1] }}
-      className="leading-relaxed bg-gradient-to-r from-[#b88a2f] to-[#b88a2f] bg-no-repeat bg-[length:0%_100%] bg-clip-text text-transparent"
-    >
-      {children}
-    </motion.p>
-  );
-};
-
-// TECH GROUPS
+// 🔥 TECH GROUPS
 const techGroups = [
   {
     title: "Interface Layer",
@@ -70,6 +58,10 @@ const techGroups = [
       { icon: <FaBootstrap />, name: "Bootstrap" },
       { icon: <SiTailwindcss />, name: "Tailwind" },
       { icon: <SiMui />, name: "Material UI" },
+
+      // ✅ SHADCN ADDED
+      { icon: <FaLayerGroup />, name: "shadcn/ui" },
+
       { icon: <FaFigma />, name: "Figma" },
       { icon: <FaPenNib />, name: "Illustration" },
       { icon: <FaPhotoVideo />, name: "Media Design" },
@@ -160,27 +152,18 @@ export default function WhoWeAre() {
             We build systems that perform — not just products that launch.
           </h2>
 
-          {/* 🔥 READING EFFECT TEXT */}
-          <div className="space-y-6 text-sm md:text-base">
-            <ReadingText>
-              At Pakhrin, we don’t just write code — we engineer scalable,
-              production-ready systems designed to handle real-world demands.
-              From early-stage concepts to fully deployed platforms, we bring
-              structure, clarity, and reliability into every stage of development.
-            </ReadingText>
+          <div className="space-y-6 text-white/70 text-sm md:text-base leading-relaxed">
+            <TextGenerateEffect
+              words="At Pakhrin, we don’t just write code — we engineer scalable, production-ready systems designed to handle real-world demands. From early-stage concepts to fully deployed platforms, we bring structure, clarity, and reliability into every stage of development."
+            />
 
-            <ReadingText>
-              Whether you are facing technical gaps, scaling challenges, or
-              unclear architecture, we step in with the right tools, the right
-              thinking, and the right execution to move your product forward.
-              You bring the vision — we deliver the system behind it.
-            </ReadingText>
+            <TextGenerateEffect
+              words="Whether you're facing technical gaps, scaling challenges, or unclear architecture, we step in with the right tools, the right thinking, and the right execution to move your product forward. You bring the vision — we deliver the system behind it."
+            />
 
-            <ReadingText>
-              We focus on long-term value, not short-term fixes — building
-              solutions that are maintainable, adaptable, and ready to grow
-              with your business.
-            </ReadingText>
+            <TextGenerateEffect
+              words="We focus on long-term value, not short-term fixes — building solutions that are maintainable, adaptable, and ready to grow with your business."
+            />
           </div>
         </motion.div>
 
