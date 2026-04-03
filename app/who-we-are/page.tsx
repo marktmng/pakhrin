@@ -1,7 +1,7 @@
-
+import WhoWeAre from "@/components/WhoWeAre";
 function page() {
   return (
-    <div>Who we are</div>
+    <WhoWeAre />
   )
 }
 

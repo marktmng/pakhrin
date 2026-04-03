@@ -1,11 +1,11 @@
 "use client";
 
 import {
-    motion,
-    useInView,
-    type HTMLMotionProps,
-    type Transition,
-    type Variants,
+  motion,
+  useInView,
+  type HTMLMotionProps,
+  type Transition,
+  type Variants,
 } from "framer-motion";
 import * as React from "react";
 
