@@ -1,7 +1,8 @@
+import GetStarted from "@/components/GetStarted"
 
 function page() {
   return (
-    <div>Get started</div>
+    <GetStarted />
   )
 }
 
