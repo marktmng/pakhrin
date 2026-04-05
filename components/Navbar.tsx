@@ -16,7 +16,7 @@ export default function Navbar() {
     { href: "/why-pakhrin", label: "Why pakhrin" },
     { href: "/blog", label: "Blog" },
     { href: "/get-started", label: "Get started" },
-    { href: "/career", label: "Career" },
+    // { href: "/jobs", label: "Career" },
   ];
 
   return (

@@ -1,19 +1,19 @@
 "use client";
 
 import {
-    motion,
-    useScroll,
-    useSpring,
-    useTransform,
-    Variants,
+  motion,
+  useScroll,
+  useSpring,
+  useTransform,
+  Variants,
 } from "framer-motion";
 import {
-    CheckCircle2,
-    Clock,
-    Layers,
-    Rocket,
-    Shield,
-    Users,
+  CheckCircle2,
+  Clock,
+  Layers,
+  Rocket,
+  Shield,
+  Users,
 } from "lucide-react";
 import { useRef } from "react";
 
