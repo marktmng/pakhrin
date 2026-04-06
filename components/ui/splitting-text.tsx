@@ -12,7 +12,7 @@ import * as React from "react";
 const WORD_TOKEN_PATTERN = /\S+\s*/g;
 
 // ✅ FIXED
-type MarginType = string;
+type MarginType = `${number}px` | `${number}%` | "0px";
 
 type DefaultSplittingTextProps = {
   motionVariants?: {
