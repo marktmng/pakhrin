@@ -16,39 +16,43 @@ export default function Navbar() {
     { href: "/why-pakhrin", label: "Why pakhrin" },
     { href: "/blog", label: "Blog" },
     { href: "/get-started", label: "Get started" },
-    // { href: "/jobs", label: "Career" },
   ];
 
   return (
-    <nav className="w-full h-[150px] flex items-center justify-between px-7 md:px-20 relative">
+    <nav className="w-full h-[110px] flex items-center px-7 md:px-20 relative">
       
       {/* Logo */}
-      <Link href="/" className="flex items-center z-10 group">
-        <Image
-          src="/assets/gold-logo.png"
-          alt="Pakhrin Logo"
-          width={150}
-          height={50}
-          priority
-          className="w-auto h-auto object-contain transition-all duration-300 group-hover:scale-105 group-hover:drop-shadow-[0_4px_10px_rgba(182,138,45,0.4)]"
-        />
-      </Link>
+      <div className="flex-shrink-0 lg:pr-10">
+        <Link href="/" className="flex items-center group">
+          <Image
+            src="/assets/gold-logo.png"
+            alt="Pakhrin Logo"
+            width={150}
+            height={50}
+            priority
+            className="h-10 w-auto object-contain transition-all duration-300 group-hover:scale-105 group-hover:drop-shadow-[0_4px_10px_rgba(182,138,45,0.4)]"
+          />
+        </Link>
+      </div>
 
       {/* Desktop Links */}
-      <div className="hidden md:flex items-center gap-6 lg:gap-8 absolute left-1/2 -translate-x-1/2">
-        {publicLinks.map((link) => {
-          const isActive = pathname === link.href;
+      <div className="hidden lg:flex flex-1 justify-center">
+        <div className="flex items-center gap-10 xl:gap-14 max-w-[800px] w-full justify-center">
+          {publicLinks.map((link) => {
+            const isActive = pathname === link.href;
 
-          return (
-            <NavItem key={link.href} link={link} isActive={isActive} />
-          );
-        })}
+            return (
+              <NavItem key={link.href} link={link} isActive={isActive} />
+            );
+          })}
+        </div>
       </div>
 
-      {/* Mobile Navbar */}
-      <div className="z-10">
+      {/* Mobile Menu */}
+      <div className="flex-shrink-0 lg:pl-10 ml-auto">
         <MobileNavbar links={publicLinks} />
       </div>
+
     </nav>
   );
 }
@@ -99,9 +103,7 @@ function NavItem({
       {!isActive && (
         <motion.span
           initial={{ scaleX: 0 }}
-          animate={{
-            scaleX: hovered ? 1 : 0,
-          }}
+          animate={{ scaleX: hovered ? 1 : 0 }}
           transition={{ duration: 0.3, ease: "easeOut" }}
           className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#B68A2D]"
           style={{
