@@ -13,6 +13,9 @@ export default function Home() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hovered, setHovered] = useState(false);
 
+  // ✅ NEW: playback state
+  const [isPlaying, setIsPlaying] = useState(true);
+
   // 👇 Track scroll relative to HERO
   const heroRef = useRef(null);
 
@@ -21,10 +24,11 @@ export default function Home() {
     offset: ["start start", "end start"],
   });
 
-  // 👇 Zoom out + fade while scrolling down
   const scale = useTransform(scrollYProgress, [0, 1], [1, 0.6]);
   const opacity = useTransform(scrollYProgress, [0, 1], [1, 0]);
   const y = useTransform(scrollYProgress, [0, 1], [0, -100]);
+
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
   const scrollToValues = () => {
     const section = document.getElementById("values");
@@ -35,7 +39,7 @@ export default function Home() {
     setHovered(true);
     if (videoRef.current) {
       videoRef.current.muted = false;
-      videoRef.current.controls = true;
+      videoRef.current.controls = true; // kept (your original behavior)
     }
   };
 
@@ -43,7 +47,25 @@ export default function Home() {
     setHovered(false);
     if (videoRef.current) {
       videoRef.current.muted = true;
-      videoRef.current.controls = false;
+      videoRef.current.controls = false; // kept (your original behavior)
+    }
+  };
+
+  // ✅ NEW: safe toggle (won’t break fullscreen/control clicks)
+  const handleVideoClick = (e: React.MouseEvent) => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const rect = video.getBoundingClientRect();
+    const clickY = e.clientY - rect.top;
+
+    // ignore bottom area (controls zone)
+    if (clickY > rect.height - 80) return;
+
+    if (video.paused) {
+      video.play();
+    } else {
+      video.pause();
     }
   };
 
@@ -72,7 +94,6 @@ export default function Home() {
       >
         <div className="w-full flex flex-col md:flex-row justify-between items-center">
           
-          {/* 🔥 Scroll Animated Wrapper */}
           <motion.div
             style={{ scale, opacity, y }}
             className="max-w-4xl"
@@ -114,11 +135,50 @@ export default function Home() {
       {/* VIDEO SECTION */}
       <section className="w-full bg-[#A8902A] py-20 flex justify-center">
         <div className="w-full max-w-[1400px] px-4 flex justify-center items-center">
+          
           <motion.div
-            className="w-full max-w-5xl lg:max-w-6xl overflow-hidden cursor-pointer"
+            className="w-full max-w-5xl lg:max-w-6xl overflow-hidden cursor-pointer relative"
             onMouseEnter={handleEnter}
             onMouseLeave={handleLeave}
+            onClick={handleVideoClick} // ✅ NEW
+            onMouseMove={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              setMousePos({
+                x: e.clientX - rect.left,
+                y: e.clientY - rect.top,
+              });
+            }}
           >
+
+            {/* 🎯 Cursor Follow Button */}
+            {hovered && (
+              <motion.div
+                animate={{
+                  x: mousePos.x - 40,
+                  y: mousePos.y - 40,
+                  scale: 1,
+                  opacity: 1,
+                }}
+                initial={{ scale: 0.5, opacity: 0 }}
+                transition={{
+                  type: "spring",
+                  stiffness: 300,
+                  damping: 20,
+                }}
+                className="absolute pointer-events-none z-10"
+              >
+                <div className="w-20 h-20 rounded-full bg-black/70 backdrop-blur-md flex items-center justify-center border border-white/20">
+                  
+                  {/* ✅ UPDATED ICON */}
+                  <span className="text-white text-xl">
+                    {isPlaying ? "❚❚" : "▶"}
+                  </span>
+
+                </div>
+              </motion.div>
+            )}
+
+            {/* 🎥 Video */}
             <video
               ref={videoRef}
               src="/videos/pakhrin-video.mp4"
@@ -126,12 +186,16 @@ export default function Home() {
               loop
               muted
               playsInline
+              controls // ✅ ensures fullscreen always available
+              onPlay={() => setIsPlaying(true)}   // ✅ NEW
+              onPause={() => setIsPlaying(false)} // ✅ NEW
               className={`w-full h-full object-cover transition-all duration-500 ${
                 hovered
                   ? "opacity-100 blur-0 scale-100"
                   : "opacity-50 blur-md scale-105"
               }`}
             />
+
           </motion.div>
         </div>
       </section>
