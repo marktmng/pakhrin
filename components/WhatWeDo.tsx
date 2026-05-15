@@ -204,14 +204,18 @@ export default function WhatWeBuild() {
             const Icon = service.icon;
 
             return (
-              <motion.div
+              <motion.button
                 key={index}
                 variants={item}
                 whileHover={{
                   y: -10,
                   scale: 1.02,
                 }}
-                className="group relative overflow-hidden rounded-3xl border border-[#191814]/10 bg-white/10 backdrop-blur-md p-9 transition-all duration-500 hover:bg-white/20 hover:border-[#191814]/20 hover:shadow-[0_25px_60px_rgba(0,0,0,0.18)]"
+                whileTap={{
+                  scale: 0.99,
+                }}
+                onClick={() => setActiveService(service)}
+                className="group relative overflow-hidden rounded-3xl border border-[#191814]/10 bg-white/10 backdrop-blur-md p-9 transition-all duration-500 hover:bg-white/20 hover:border-[#191814]/20 hover:shadow-[0_25px_60px_rgba(0,0,0,0.18)] text-left"
               >
                 {/* GLOW */}
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-br from-white/10 to-transparent pointer-events-none" />
@@ -237,17 +241,17 @@ export default function WhatWeBuild() {
                 </p>
 
                 {/* CTA */}
-                <button
-                  onClick={() => setActiveService(service)}
-                  className="relative z-10 mt-8 flex items-center gap-2 text-sm font-medium tracking-wide"
-                >
+                <div className="relative z-10 mt-8 flex items-center gap-2 text-sm font-medium tracking-wide">
                   <span className="opacity-80 group-hover:opacity-100 transition-opacity duration-300">
                     Explore Service
                   </span>
 
                   <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </button>
-              </motion.div>
+                </div>
+
+                {/* FULL CARD CLICK OVERLAY */}
+                <div className="absolute inset-0 rounded-3xl ring-0 group-hover:ring-1 ring-[#191814]/10 transition-all duration-300" />
+              </motion.button>
             );
           })}
         </motion.div>
@@ -261,6 +265,7 @@ export default function WhatWeBuild() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center px-6"
+            onClick={() => setActiveService(null)}
           >
             <motion.div
               initial={{ y: 40, opacity: 0, scale: 0.95 }}
@@ -270,6 +275,7 @@ export default function WhatWeBuild() {
                 duration: 0.4,
                 ease: [0.22, 1, 0.36, 1],
               }}
+              onClick={(e) => e.stopPropagation()}
               className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-[2rem] bg-[#111111] border border-white/10 p-6 md:p-10 text-white overflow-hidden shadow-[0_25px_80px_rgba(0,0,0,0.45)]"
             >
               {/* CLOSE */}
