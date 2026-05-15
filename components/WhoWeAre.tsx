@@ -9,17 +9,16 @@ import {
   useTransform,
   Variants,
 } from "framer-motion";
+
 import { useRef } from "react";
 
 // ICONS
 import {
   FaAws,
   FaBootstrap,
-  FaCamera,
   FaCss3,
   FaDatabase,
   FaFigma,
-  FaFilm,
   FaGithub,
   FaJs,
   FaLayerGroup,
@@ -45,7 +44,7 @@ import { AiOutlineDatabase } from "react-icons/ai";
 import { TbBrandReactNative } from "react-icons/tb";
 import { VscAzure } from "react-icons/vsc";
 
-// 🔥 TECH GROUPS
+// TECH GROUPS
 const techGroups = [
   {
     title: "Interface Layer",
@@ -56,17 +55,14 @@ const techGroups = [
       { icon: <FaJs />, name: "JavaScript" },
       { icon: <FaCss3 />, name: "CSS" },
       { icon: <FaBootstrap />, name: "Bootstrap" },
-      { icon: <SiTailwindcss />, name: "Tailwind" },
+      { icon: <SiTailwindcss />, name: "Tailwind CSS" },
       { icon: <SiMui />, name: "Material UI" },
-
-      // ✅ SHADCN ADDED
       { icon: <FaLayerGroup />, name: "shadcn/ui" },
-
       { icon: <FaFigma />, name: "Figma" },
-      { icon: <FaPenNib />, name: "Illustration" },
-      { icon: <FaPhotoVideo />, name: "Media Design" },
+      { icon: <FaLayerGroup />, name: "Shopify" },
     ],
   },
+
   {
     title: "Application Layer",
     items: [
@@ -79,6 +75,7 @@ const techGroups = [
       { icon: <AiOutlineDatabase />, name: "Azure Data Studio" },
     ],
   },
+
   {
     title: "Infrastructure",
     items: [
@@ -87,14 +84,25 @@ const techGroups = [
       { icon: <SiVercel />, name: "Vercel" },
       { icon: <SiCircleci />, name: "CI/CD" },
       { icon: <FaGithub />, name: "GitHub" },
-      { icon: <FaFilm />, name: "After Effects" },
-      { icon: <FaCamera />, name: "Lightroom" },
+    ],
+  },
+
+  {
+    title: "Creative Systems",
+    items: [
+      { icon: <FaPenNib />, name: "Illustration" },
+      { icon: <FaPhotoVideo />, name: "Media Design" },
+      { icon: <FaFigma />, name: "Product Design" },
+      { icon: <FaLayerGroup />, name: "Design Systems" },
     ],
   },
 ];
 
 const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 60 },
+  hidden: {
+    opacity: 0,
+    y: 60,
+  },
   show: {
     opacity: 1,
     y: 0,
@@ -119,7 +127,7 @@ export default function WhoWeAre() {
   return (
     <section
       ref={sectionRef}
-      className="bg-[#191814] text-[#b88a2f] min-h-screen px-6 md:px-20 py-24"
+      className="bg-[#191814] text-[#b88a2f] min-h-screen px-6 md:px-20 py-24 overflow-hidden"
     >
       {/* HEADER */}
       <motion.div
@@ -129,9 +137,9 @@ export default function WhoWeAre() {
         className="mb-24 max-w-5xl"
         style={{ scale, opacity }}
       >
-        <h1 className="text-4xl md:text-6xl font-bold overflow-hidden">
+        <h1 className="text-5xl md:text-7xl font-bold overflow-hidden tracking-tight leading-tight">
           <SplittingText
-            text={["Who we are"]}
+            text={["Who We Are"]}
             type="lines"
             inView
             delay={200}
@@ -139,44 +147,58 @@ export default function WhoWeAre() {
         </h1>
       </motion.div>
 
-      {/* MAIN */}
-      <div className="grid md:grid-cols-2 gap-20 items-start">
-        {/* LEFT */}
+      {/* MAIN CONTENT */}
+      <div className="grid lg:grid-cols-2 gap-20 items-start">
+        {/* LEFT SIDE */}
         <motion.div
           variants={fadeUp}
           initial="hidden"
           whileInView="show"
-          className="space-y-6"
+          viewport={{ once: true }}
+          className="space-y-8"
         >
-          <h2 className="text-2xl md:text-3xl text-white font-semibold">
-            We build systems that perform — not just products that launch.
-          </h2>
+          {/* TITLE */}
+          <div className="space-y-5">
+            <h2 className="text-3xl md:text-4xl text-white font-semibold leading-tight tracking-tight max-w-2xl">
+              We engineer systems that solve problems — not just products that launch.
+            </h2>
 
-          <div className="space-y-6 text-white/70 text-sm md:text-base leading-relaxed">
+            <p className="text-[#b88a2f]/80 uppercase tracking-[0.25em] text-xs md:text-sm">
+              Software. Design. Evolution.
+            </p>
+          </div>
+
+          {/* TEXT BLOCKS */}
+          <div className="space-y-8 text-white/70 text-sm md:text-base leading-relaxed max-w-2xl">
             <TextGenerateEffect
-              words="At Pakhrin, we don’t just write code — we engineer scalable, production-ready systems designed to handle real-world demands. From early-stage concepts to fully deployed platforms, we bring structure, clarity, and reliability into every stage of development."
+              words="At Pakhreen, we combine engineering precision with design-driven thinking to create digital experiences built for longevity. Our approach focuses on building systems that remain scalable, maintainable, and adaptable as businesses evolve."
             />
 
             <TextGenerateEffect
-              words="Whether you're facing technical gaps, scaling challenges, or unclear architecture, we step in with the right tools, the right thinking, and the right execution to move your product forward. You bring the vision — we deliver the system behind it."
+              words="From early-stage ideas to production-ready platforms, we bring structure, clarity, and reliability into every phase of development. We design technology that performs under real-world demands — not just controlled environments."
             />
 
             <TextGenerateEffect
-              words="We focus on long-term value, not short-term fixes — building solutions that are maintainable, adaptable, and ready to grow with your business."
+              words="Whether you're facing technical limitations, scaling challenges, inefficient workflows, or unclear architecture, we step in with strategic thinking and modern engineering solutions designed to move your product forward with confidence."
+            />
+
+            <TextGenerateEffect
+              words="We believe modern digital products should feel as refined as they are functional — balancing performance, usability, and visual identity into a seamless experience." 
             />
           </div>
         </motion.div>
 
-        {/* RIGHT */}
+        {/* RIGHT SIDE */}
         <motion.div
           variants={fadeUp}
           initial="hidden"
           whileInView="show"
+          viewport={{ once: true }}
         >
-          <div className="rounded-2xl border border-[#b88a2f]/20 bg-gradient-to-br from-[#b88a2f]/10 to-transparent p-6 space-y-10">
+          <div className="rounded-[2rem] border border-[#b88a2f]/15 bg-gradient-to-br from-[#b88a2f]/10 to-transparent p-6 md:p-8 backdrop-blur-md space-y-12 shadow-[0_20px_60px_rgba(0,0,0,0.25)]">
             {techGroups.map((group, i) => (
               <div key={i}>
-                <h3 className="text-sm uppercase tracking-wide text-white/50 mb-4">
+                <h3 className="text-xs md:text-sm uppercase tracking-[0.2em] text-white/40 mb-5">
                   {group.title}
                 </h3>
 
@@ -184,11 +206,19 @@ export default function WhoWeAre() {
                   {group.items.map((tech, idx) => (
                     <motion.div
                       key={idx}
-                      whileHover={{ scale: 1.08, y: -3 }}
-                      className="flex items-center gap-3 text-white/70 hover:text-white transition"
+                      whileHover={{
+                        scale: 1.05,
+                        y: -3,
+                      }}
+                      className="group flex items-center gap-3 rounded-xl border border-white/5 bg-white/[0.03] px-4 py-3 text-white/70 hover:text-white hover:bg-white/[0.05] transition-all duration-300"
                     >
-                      <div className="text-xl">{tech.icon}</div>
-                      <span className="text-xs">{tech.name}</span>
+                      <div className="text-lg text-[#b88a2f] group-hover:scale-110 transition-transform duration-300">
+                        {tech.icon}
+                      </div>
+
+                      <span className="text-xs md:text-sm tracking-wide">
+                        {tech.name}
+                      </span>
                     </motion.div>
                   ))}
                 </div>
@@ -203,20 +233,21 @@ export default function WhoWeAre() {
         variants={fadeUp}
         initial="hidden"
         whileInView="show"
+        viewport={{ once: true }}
         className="mt-32 grid md:grid-cols-3 gap-10"
       >
         {[
           {
             title: "Precision",
-            desc: "Clean, maintainable code with strong engineering discipline.",
+            desc: "Structured engineering with clean, maintainable systems designed for long-term reliability.",
           },
           {
             title: "Scalability",
-            desc: "Architectures designed to grow from startup to enterprise.",
+            desc: "Digital architectures built to evolve from startup foundations to enterprise-level growth.",
           },
           {
             title: "Execution",
-            desc: "We close the gap between idea and delivery with structured execution.",
+            desc: "We transform ideas into deployable systems through strategic planning and focused delivery.",
           },
         ].map((item, i) => (
           <motion.div
@@ -224,12 +255,14 @@ export default function WhoWeAre() {
             initial={{ opacity: 0, y: 40 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.2 }}
-            className="border-l border-[#b88a2f]/30 pl-6"
+            viewport={{ once: true }}
+            className="border-l border-[#b88a2f]/20 pl-6"
           >
-            <h3 className="text-lg font-semibold text-white mb-2">
+            <h3 className="text-xl font-semibold text-white mb-3 tracking-tight">
               {item.title}
             </h3>
-            <p className="text-sm text-white/60 leading-relaxed">
+
+            <p className="text-sm md:text-base text-white/60 leading-relaxed max-w-sm">
               {item.desc}
             </p>
           </motion.div>

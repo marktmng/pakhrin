@@ -17,11 +17,35 @@ export default function MobileNavbar({ links }: Props) {
     <div className="md:hidden">
       {/* Toggle Button */}
       <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="text-2xl text-[#B68A2D] hover:text-[#B68A2D]/70 transition-colors"
-      >
-        ☰
-      </button>
+          onClick={() => setIsOpen(!isOpen)}
+          className="relative w-8 h-8 flex items-center justify-center text-[#B68A2D]"
+        >
+          <motion.span
+            animate={{
+              rotate: isOpen ? 45 : 0,
+              y: isOpen ? 0 : -6,
+            }}
+            transition={{ duration: 0.3 }}
+            className="absolute w-7 h-[2px] bg-[#B68A2D] rounded-full"
+          />
+
+          <motion.span
+            animate={{
+              opacity: isOpen ? 0 : 1,
+            }}
+            transition={{ duration: 0.2 }}
+            className="absolute w-7 h-[2px] bg-[#B68A2D] rounded-full"
+          />
+
+          <motion.span
+            animate={{
+              rotate: isOpen ? -45 : 0,
+              y: isOpen ? 0 : 6,
+            }}
+            transition={{ duration: 0.3 }}
+            className="absolute w-7 h-[2px] bg-[#B68A2D] rounded-full"
+          />
+        </button>
 
       {/* Menu */}
       {isOpen && (
