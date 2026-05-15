@@ -13,7 +13,7 @@ export default function Navbar() {
   const publicLinks = [
     { href: "/what-we-do", label: "What we do" },
     { href: "/who-we-are", label: "Who we are" },
-    { href: "/why-pakhrin", label: "Why pakhrin" },
+    { href: "/why-pakhreen", label: "Why pakhreen" },
     { href: "/blog", label: "Blog" },
     { href: "/get-started", label: "Get started" },
   ];
