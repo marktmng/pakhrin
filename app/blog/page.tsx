@@ -1,6 +1,7 @@
 import BlogCard from "@/components/BlogCard";
 import { prisma } from "@/lib/prisma";
 
+// blog page
 export default async function Blog() {
   const blogs = await prisma.blog.findMany({
     orderBy: {

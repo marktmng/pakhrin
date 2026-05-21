@@ -135,7 +135,7 @@ export default function BlogCard({
           </div>
         )}
 
-        {/* CONTENT */}
+        {/* CONTENT SECTION */}
         <div className="p-6">
 
           {/* TITLE */}
