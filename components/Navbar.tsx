@@ -84,10 +84,10 @@ export default function Navbar() {
             Logo
         ========================= */}
 
-        <div className="flex-shrink-0 lg:pr-10">
+        <div className="flex-shrink-0 lg:pr-10 flex items-center h-full">
           <Link
             href="/"
-            className="group relative flex items-center"
+            className="group relative flex items-center justify-center h-full"
           >
             <motion.div
               whileHover={{
@@ -97,17 +97,34 @@ export default function Navbar() {
                 duration: 0.35,
                 ease: "easeOut",
               }}
-              className="relative w-[170px] h-[55px] overflow-hidden"
+              className="
+                relative
+                w-[210px]
+                h-[70px]
+                px-4
+                overflow-hidden
+                flex
+                items-center
+                justify-center
+              "
             >
 
               {/* Dark Logo */}
               <Image
-                src="/assets/dark-logo.png"
+                src="/assets/darkLogo.png"
                 alt="Pakhrin Logo"
                 width={170}
                 height={55}
                 priority
-                className="absolute inset-0 object-contain"
+                className="
+                  absolute inset-0
+                  w-[85%]
+                  h-[85%]
+                  mx-auto
+                  my-auto
+                  object-contain
+                  object-center
+                "
               />
 
               {/* Gold Blend */}
@@ -124,12 +141,21 @@ export default function Navbar() {
                 className="absolute inset-0"
               >
                 <Image
-                  src="/assets/gold-logo.png"
+                  src="/assets/goldLogo.png"
                   alt="Pakhrin Gold Logo"
                   width={170}
                   height={55}
                   priority
-                  className="object-contain mix-blend-screen"
+                  className="
+                    absolute inset-0
+                    w-[85%]
+                    h-[85%]
+                    mx-auto
+                    my-auto
+                    object-contain
+                    object-center
+                    mix-blend-screen
+                  "
                 />
               </motion.div>
 
@@ -144,7 +170,11 @@ export default function Navbar() {
                   ease: "linear",
                 }}
                 className="
-                  absolute top-0 left-0 h-full w-[35%]
+                  absolute
+                  top-0
+                  left-0
+                  h-full
+                  w-[35%]
                   bg-gradient-to-r
                   from-transparent
                   via-white/20
@@ -163,7 +193,9 @@ export default function Navbar() {
                   duration: 0.3,
                 }}
                 className="
-                  absolute inset-0 rounded-full
+                  absolute
+                  inset-0
+                  rounded-full
                   shadow-[0_0_35px_rgba(182,138,45,0.35)]
                 "
               />
@@ -180,7 +212,8 @@ export default function Navbar() {
                   ease: "easeOut",
                 }}
                 className="
-                  absolute inset-0
+                  absolute
+                  inset-0
                   bg-[radial-gradient(circle_at_center,rgba(182,138,45,0.18),transparent_70%)]
                 "
               />
