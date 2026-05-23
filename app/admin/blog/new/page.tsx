@@ -1,7 +1,13 @@
 "use client";
 
-import { motion, Variants } from "framer-motion";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+
+import RichTextEditor from "@/components/RichTextEditor";
+
+import {
+  ImagePlus,
+  LoaderCircle,
+} from "lucide-react";
 
 type FormData = {
   title: string;
@@ -9,25 +15,7 @@ type FormData = {
   content: string;
 };
 
-const fadeUp: Variants = {
-  hidden: {
-    opacity: 0,
-    y: 60,
-  },
-
-  show: {
-    opacity: 1,
-    y: 0,
-
-    transition: {
-      duration: 0.8,
-      ease: [0.22, 1, 0.36, 1],
-    },
-  },
-};
-
 export default function NewBlogPage() {
-
   const [form, setForm] =
     useState<FormData>({
       title: "",
@@ -40,6 +28,14 @@ export default function NewBlogPage() {
 
   const [loading, setLoading] =
     useState(false);
+
+  const previewImage = useMemo(() => {
+    if (!coverImage) return null;
+
+    return URL.createObjectURL(
+      coverImage
+    );
+  }, [coverImage]);
 
   const handleChange = (
     e:
@@ -64,9 +60,7 @@ export default function NewBlogPage() {
 
       let imageUrl = "";
 
-      // upload image first
       if (coverImage) {
-
         const formData =
           new FormData();
 
@@ -76,55 +70,48 @@ export default function NewBlogPage() {
         );
 
         const uploadRes =
-          await fetch(
-            "/api/upload",
-            {
-              method: "POST",
-              body: formData,
-            }
+          await fetch("/api/upload", {
+            method: "POST",
+            body: formData,
+          });
+
+        if (!uploadRes.ok) {
+          throw new Error(
+            "Image upload failed"
           );
+        }
 
         const uploadData =
           await uploadRes.json();
 
-        imageUrl =
-          uploadData.url;
+        imageUrl = uploadData.url;
       }
 
-      // create blog
       const response =
-        await fetch(
-          "/api/blog",
-          {
-            method: "POST",
+        await fetch("/api/blog", {
+          method: "POST",
 
-            headers: {
-              "Content-Type":
-                "application/json",
-            },
+          headers: {
+            "Content-Type":
+              "application/json",
+          },
 
-            body: JSON.stringify({
-              title: form.title,
+          body: JSON.stringify({
+            title: form.title,
+            excerpt: form.excerpt,
+            content: form.content,
+            coverImage: imageUrl,
+          }),
+        });
 
-              excerpt:
-                form.excerpt,
-
-              content:
-                form.content,
-
-              coverImage:
-                imageUrl,
-            }),
-          }
+      if (!response.ok) {
+        throw new Error(
+          "Failed to publish blog"
         );
-
-      const data =
-        await response.json();
-
-      console.log(data);
+      }
 
       alert(
-        "Blog created successfully"
+        "Blog published successfully"
       );
 
       setForm({
@@ -134,165 +121,222 @@ export default function NewBlogPage() {
       });
 
       setCoverImage(null);
-
     } catch (error) {
-
       console.log(error);
 
       alert(
         "Something went wrong"
       );
-
     } finally {
-
       setLoading(false);
     }
   }
 
-  const fields: {
-    label: string;
-    name: keyof FormData;
-  }[] = [
-    {
-      label: "Blog Title",
-      name: "title",
-    },
-
-    {
-      label: "Excerpt",
-      name: "excerpt",
-    },
-  ];
-
   return (
-    <section className="bg-[#0E120E] text-[#b88a2f] min-h-screen px-6 md:px-20 py-24">
-
-      {/* HEADER */}
-      <motion.div
-        variants={fadeUp}
-        initial="hidden"
-        animate="show"
-        className="mb-16"
-      >
-        <h1 className="text-4xl md:text-7xl font-bold tracking-tight">
-          Create Blog
-        </h1>
-
-        <p className="mt-4 text-[#b88a2f]/70 max-w-xl text-sm md:text-base leading-relaxed">
-          Write and publish new blog content for Pakhreen.
-        </p>
-      </motion.div>
-
-      {/* FORM */}
-      <motion.form
-        onSubmit={handleSubmit}
-        variants={fadeUp}
-        initial="hidden"
-        animate="show"
-        className="max-w-5xl mx-auto w-full space-y-8"
-      >
-
-        {/* INPUT FIELDS */}
-        {fields.map((field) => (
-          <div
-            key={field.name}
-            className="grid md:grid-cols-[180px_1fr] gap-4 md:gap-10 items-center"
+    <section
+      className="
+        min-h-screen
+        bg-[#0d0d0b]
+        text-white
+        px-5 md:px-10
+        py-16
+      "
+    >
+      <div className="max-w-7xl mx-auto">
+        {/* HEADER */}
+        <div className="mb-14">
+          <h1
+            className="
+              text-4xl
+              md:text-6xl
+              font-bold
+            "
           >
-            <label className="text-sm md:text-base">
-              {field.label}
-            </label>
+            Create Blog
+          </h1>
 
-            <input
-              name={field.name}
+          <p className="text-white/60 mt-4">
+            Create cinematic blogs for
+            Pakhreen.
+          </p>
+        </div>
 
-              value={
-                form[field.name]
-              }
+        {/* FORM */}
+        <form
+          onSubmit={handleSubmit}
+          className="grid xl:grid-cols-[1fr_350px] gap-8"
+        >
+          {/* LEFT */}
+          <div className="space-y-8">
+            {/* TITLE */}
+            <div className="space-y-3">
+              <label className="text-sm uppercase tracking-[0.2em] text-white/50">
+                Title
+              </label>
 
-              onChange={
-                handleChange
-              }
+              <input
+                name="title"
+                value={form.title}
+                onChange={handleChange}
+                placeholder="Blog title"
+                className="
+                  w-full
+                  bg-white/[0.03]
+                  border border-white/10
+                  rounded-2xl
+                  px-5 py-4
+                  outline-none
+                  focus:border-[#b88a2f]
+                "
+                required
+              />
+            </div>
 
-              className="w-full bg-[#b88a2f] text-black px-4 py-3 outline-none transition duration-300 focus:scale-[1.02] focus:ring-2 focus:ring-white/20 placeholder:text-black/60"
+            {/* EXCERPT */}
+            <div className="space-y-3">
+              <label className="text-sm uppercase tracking-[0.2em] text-white/50">
+                Excerpt
+              </label>
 
-              placeholder={`Enter ${field.label.toLowerCase()}`}
-            />
+              <textarea
+                name="excerpt"
+                value={form.excerpt}
+                onChange={handleChange}
+                rows={5}
+                placeholder="Short summary..."
+                className="
+                  w-full
+                  resize-none
+                  bg-white/[0.03]
+                  border border-white/10
+                  rounded-2xl
+                  px-5 py-4
+                  outline-none
+                  focus:border-[#b88a2f]
+                "
+                required
+              />
+            </div>
+
+            {/* CONTENT */}
+            <div className="space-y-4">
+              <h2 className="text-2xl font-semibold">
+                Blog Content
+              </h2>
+
+              <RichTextEditor
+                value={form.content}
+                onChange={(value) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    content: value,
+                  }))
+                }
+              />
+            </div>
           </div>
-        ))}
 
-        {/* IMAGE */}
-        <div className="grid md:grid-cols-[180px_1fr] gap-4 md:gap-10 items-center">
+          {/* RIGHT */}
+          <div className="space-y-6">
+            {/* COVER IMAGE */}
+            <div
+              className="
+                rounded-3xl
+                border border-white/10
+                bg-white/[0.03]
+                p-6
+              "
+            >
+              <div className="flex items-center gap-3 mb-5">
+                <ImagePlus />
 
-          <label className="text-sm md:text-base">
-            Cover Image
-          </label>
+                <h3 className="font-semibold">
+                  Cover Image
+                </h3>
+              </div>
 
-          <input
-            type="file"
+              <label
+                className="
+                  relative
+                  flex
+                  items-center
+                  justify-center
+                  border-2 border-dashed
+                  border-white/10
+                  rounded-3xl
+                  overflow-hidden
+                  min-h-[280px]
+                  cursor-pointer
+                "
+              >
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) =>
+                    setCoverImage(
+                      e.target.files?.[0] ||
+                        null
+                    )
+                  }
+                />
 
-            onChange={(e) => {
-              if (
-                e.target.files?.[0]
-              ) {
-                setCoverImage(
-                  e.target.files[0]
-                );
-              }
-            }}
+                {previewImage ? (
+                  <img
+                    src={previewImage}
+                    alt="Preview"
+                    className="
+                      absolute inset-0
+                      w-full h-full
+                      object-cover
+                    "
+                  />
+                ) : (
+                  <div className="text-center px-6">
+                    <ImagePlus
+                      size={42}
+                      className="mx-auto mb-4"
+                    />
 
-            className="w-full bg-[#b88a2f] text-black px-4 py-3"
-          />
-        </div>
+                    <p>
+                      Upload cover image
+                    </p>
+                  </div>
+                )}
+              </label>
+            </div>
 
-        {/* CONTENT */}
-        <div className="grid md:grid-cols-[180px_1fr] gap-4 md:gap-10 items-start">
-
-          <label className="text-sm md:text-base mt-2">
-            Content
-          </label>
-
-          <textarea
-            name="content"
-
-            value={form.content}
-
-            onChange={
-              handleChange
-            }
-
-            rows={14}
-
-            placeholder="Write your blog content here..."
-
-            className="w-full bg-[#b88a2f] text-black px-4 py-3 outline-none transition duration-300 focus:scale-[1.02] focus:ring-2 focus:ring-white/20 placeholder:text-black/60"
-          />
-        </div>
-
-        {/* BUTTON */}
-        <div className="flex justify-end pt-4">
-
-          <motion.button
-            whileHover={{
-              scale: 1.08,
-            }}
-
-            whileTap={{
-              scale: 0.95,
-            }}
-
-            type="submit"
-
-            disabled={loading}
-
-            className="bg-[#b88a2f] text-black px-8 py-2 font-medium tracking-wide hover:opacity-80 transition disabled:opacity-50"
-          >
-            {loading
-              ? "Publishing..."
-              : "Publish"}
-          </motion.button>
-
-        </div>
-      </motion.form>
+            {/* SUBMIT */}
+            <button
+              type="submit"
+              disabled={loading}
+              className="
+                w-full
+                h-[60px]
+                rounded-2xl
+                bg-[#b88a2f]
+                text-black
+                font-semibold
+                transition-all
+                hover:scale-[1.02]
+                disabled:opacity-60
+                flex items-center
+                justify-center
+                gap-3
+              "
+            >
+              {loading ? (
+                <>
+                  <LoaderCircle className="animate-spin" />
+                  Publishing...
+                </>
+              ) : (
+                "Publish Blog"
+              )}
+            </button>
+          </div>
+        </form>
+      </div>
     </section>
   );
 }

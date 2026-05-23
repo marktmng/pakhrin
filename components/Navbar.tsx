@@ -4,11 +4,43 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import MobileNavbar from "./MobileNavbar";
 
 export default function Navbar() {
   const pathname = usePathname();
+
+  const [scrolled, setScrolled] = useState(false);
+  const [lightSection, setLightSection] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+
+      const lightSections = document.querySelectorAll(
+        "[data-navbar-theme='light']"
+      );
+
+      let isLight = false;
+
+      lightSections.forEach((section) => {
+        const rect = section.getBoundingClientRect();
+
+        if (rect.top <= 120 && rect.bottom >= 120) {
+          isLight = true;
+        }
+      });
+
+      setLightSection(isLight);
+    };
+
+    handleScroll();
+
+    window.addEventListener("scroll", handleScroll);
+
+    return () =>
+      window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const publicLinks = [
     { href: "/what-we-do", label: "What we do" },
@@ -19,98 +51,279 @@ export default function Navbar() {
   ];
 
   return (
-    <nav className="w-full h-[110px] flex items-center px-7 md:px-20 relative">
-      
-      {/* Logo */}
-      <div className="flex-shrink-0 lg:pr-10">
-        <Link href="/" className="flex items-center group">
-          <Image
-            src="/assets/gold-logo.png"
-            alt="Pakhrin Logo"
-            width={150}
-            height={50}
-            priority
-            className="h-10 w-auto object-contain transition-all duration-300 group-hover:scale-105 group-hover:drop-shadow-[0_4px_10px_rgba(182,138,45,0.4)]"
-          />
-        </Link>
-      </div>
+    <motion.nav
+      initial={{ y: -120, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{
+        duration: 0.8,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      className={`
+        fixed top-0 left-0 z-50 w-full
+        transition-all duration-500
+        ${
+          scrolled
+            ? `
+              h-[85px]
+              backdrop-blur-xl
+              border-b
+              shadow-[0_8px_30px_rgba(0,0,0,0.15)]
+              ${
+                lightSection
+                  ? "bg-[#C1932E]/80 border-black/10"
+                  : "bg-black/30 border-white/10"
+              }
+            `
+            : "h-[110px] bg-transparent"
+        }
+      `}
+    >
+      <div className="w-full h-full flex items-center px-7 md:px-20 relative">
 
-      {/* Desktop Links */}
-      <div className="hidden lg:flex flex-1 justify-center">
-        <div className="flex items-center gap-10 xl:gap-14 max-w-[800px] w-full justify-center">
-          {publicLinks.map((link) => {
-            const isActive = pathname === link.href;
+        {/* =========================
+            Logo
+        ========================= */}
 
-            return (
-              <NavItem key={link.href} link={link} isActive={isActive} />
-            );
-          })}
+        <div className="flex-shrink-0 lg:pr-10">
+          <Link
+            href="/"
+            className="group relative flex items-center"
+          >
+            <motion.div
+              whileHover={{
+                scale: 1.04,
+              }}
+              transition={{
+                duration: 0.35,
+                ease: "easeOut",
+              }}
+              className="relative w-[170px] h-[55px] overflow-hidden"
+            >
+
+              {/* Dark Logo */}
+              <Image
+                src="/assets/dark-logo.png"
+                alt="Pakhrin Logo"
+                width={170}
+                height={55}
+                priority
+                className="absolute inset-0 object-contain"
+              />
+
+              {/* Gold Blend */}
+              <motion.div
+                animate={{
+                  opacity: [0.2, 0.85, 0.2],
+                  scale: [1, 1.01, 1],
+                }}
+                transition={{
+                  duration: 5,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+                className="absolute inset-0"
+              >
+                <Image
+                  src="/assets/gold-logo.png"
+                  alt="Pakhrin Gold Logo"
+                  width={170}
+                  height={55}
+                  priority
+                  className="object-contain mix-blend-screen"
+                />
+              </motion.div>
+
+              {/* Shine Sweep */}
+              <motion.div
+                animate={{
+                  x: ["-180%", "250%"],
+                }}
+                transition={{
+                  duration: 4,
+                  repeat: Infinity,
+                  ease: "linear",
+                }}
+                className="
+                  absolute top-0 left-0 h-full w-[35%]
+                  bg-gradient-to-r
+                  from-transparent
+                  via-white/20
+                  to-transparent
+                  skew-x-[-20deg]
+                "
+              />
+
+              {/* Hover Glow */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                whileHover={{
+                  opacity: 1,
+                }}
+                transition={{
+                  duration: 0.3,
+                }}
+                className="
+                  absolute inset-0 rounded-full
+                  shadow-[0_0_35px_rgba(182,138,45,0.35)]
+                "
+              />
+
+              {/* Magnetic Light */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                whileHover={{
+                  opacity: 1,
+                  scale: 1.15,
+                }}
+                transition={{
+                  duration: 0.4,
+                  ease: "easeOut",
+                }}
+                className="
+                  absolute inset-0
+                  bg-[radial-gradient(circle_at_center,rgba(182,138,45,0.18),transparent_70%)]
+                "
+              />
+
+            </motion.div>
+          </Link>
         </div>
-      </div>
 
-      {/* Mobile Menu */}
-      <div className="flex-shrink-0 lg:pl-10 ml-auto">
-        <MobileNavbar links={publicLinks} />
-      </div>
+        {/* =========================
+            Desktop Nav
+        ========================= */}
 
-    </nav>
+        <div className="hidden lg:flex flex-1 justify-center">
+          <div className="flex items-center gap-10 xl:gap-14 max-w-[800px] w-full justify-center">
+            {publicLinks.map((link) => {
+              const isActive = pathname === link.href;
+
+              return (
+                <NavItem
+                  key={link.href}
+                  link={link}
+                  isActive={isActive}
+                  lightSection={lightSection}
+                />
+              );
+            })}
+          </div>
+        </div>
+
+        {/* =========================
+            Mobile Nav
+        ========================= */}
+
+        <div className="flex-shrink-0 lg:pl-10 ml-auto">
+          <MobileNavbar links={publicLinks} />
+        </div>
+
+      </div>
+    </motion.nav>
   );
 }
 
 /* =========================
-   Nav Item Component
+   Nav Item
 ========================= */
 
 function NavItem({
   link,
   isActive,
+  lightSection,
 }: {
-  link: { href: string; label: string };
+  link: {
+    href: string;
+    label: string;
+  };
   isActive: boolean;
+  lightSection: boolean;
 }) {
-  const [direction, setDirection] = useState<"left" | "right">("left");
+  const [direction, setDirection] =
+    useState<"left" | "right">("left");
+
   const [hovered, setHovered] = useState(false);
 
   return (
     <Link
       href={link.href}
-      className="relative text-sm lg:text-base tracking-wide whitespace-nowrap"
+      className="
+        relative
+        text-sm lg:text-base
+        tracking-wide
+        whitespace-nowrap
+      "
       onMouseEnter={(e) => {
-        const rect = e.currentTarget.getBoundingClientRect();
-        const fromRight = e.clientX > rect.left + rect.width / 2;
-        setDirection(fromRight ? "right" : "left");
+        const rect =
+          e.currentTarget.getBoundingClientRect();
+
+        const fromRight =
+          e.clientX > rect.left + rect.width / 2;
+
+        setDirection(
+          fromRight ? "right" : "left"
+        );
+
         setHovered(true);
       }}
       onMouseLeave={() => setHovered(false)}
     >
-      {/* Text */}
+
+      {/* Nav Text */}
       <span
-        className={`transition-colors duration-300 ${
-          isActive
-            ? "text-[#B68A2D]"
-            : "text-[#191814] hover:text-[#B68A2D]"
-        }`}
+        className={`
+          transition-colors duration-300
+          font-medium
+          ${
+            isActive
+              ? "text-[#D4A63F]"
+              : lightSection
+              ? "text-[#191814] hover:text-[#D4A63F]"
+              : "text-white hover:text-[#D4A63F]"
+          }
+        `}
       >
         {link.label}
       </span>
 
       {/* Active Dot */}
       {isActive && (
-        <span className="absolute left-1/2 -translate-x-1/2 -bottom-2 w-1.5 h-1.5 rounded-full bg-[#B68A2D]" />
+        <motion.span
+          layoutId="activeDot"
+          className="
+            absolute left-1/2 -translate-x-1/2 -bottom-2
+            w-1.5 h-1.5 rounded-full
+            bg-[#D4A63F]
+          "
+        />
       )}
 
-      {/* Animated Underline */}
+      {/* Hover Underline */}
       {!isActive && (
         <motion.span
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: hovered ? 1 : 0 }}
-          transition={{ duration: 0.3, ease: "easeOut" }}
-          className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#B68A2D]"
+          initial={{
+            scaleX: 0,
+          }}
+          animate={{
+            scaleX: hovered ? 1 : 0,
+          }}
+          transition={{
+            duration: 0.3,
+            ease: "easeOut",
+          }}
+          className="
+            absolute left-0 right-0 -bottom-1
+            h-[2px] bg-[#D4A63F]
+          "
           style={{
-            transformOrigin: direction === "left" ? "left" : "right",
+            transformOrigin:
+              direction === "left"
+                ? "left"
+                : "right",
           }}
         />
       )}
+
     </Link>
   );
 }
