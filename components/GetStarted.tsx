@@ -1,12 +1,8 @@
 "use client";
 
-import { motion, Variants } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowUpRight, Sparkles } from "lucide-react";
 import { useState } from "react";
-
-/* =========================
-   Types
-========================= */
 
 type FormData = {
   firstName: string;
@@ -14,37 +10,6 @@ type FormData = {
   phone: string;
   email: string;
   description: string;
-};
-
-/* =========================
-   Animations
-========================= */
-
-const fadeUp: Variants = {
-  hidden: {
-    opacity: 0,
-    y: 60,
-  },
-
-  show: {
-    opacity: 1,
-    y: 0,
-
-    transition: {
-      duration: 0.9,
-      ease: [0.22, 1, 0.36, 1],
-    },
-  },
-};
-
-const stagger: Variants = {
-  hidden: {},
-
-  show: {
-    transition: {
-      staggerChildren: 0.08,
-    },
-  },
 };
 
 export default function GetStarted() {
@@ -77,389 +42,250 @@ export default function GetStarted() {
     console.log(form);
   };
 
-  const fields: {
-    label: string;
-    name: keyof FormData;
-    type?: string;
-  }[] = [
-    {
-      label: "First Name",
-      name: "firstName",
-    },
-
-    {
-      label: "Last Name",
-      name: "lastName",
-    },
-
-    {
-      label: "Phone Number",
-      name: "phone",
-    },
-
-    {
-      label: "Email Address",
-      name: "email",
-      type: "email",
-    },
-  ];
-
   return (
-    <section className="relative overflow-hidden bg-[#B68A2D] text-[#0E120E] min-h-screen px-6 md:px-20 py-28">
+    <section className="relative overflow-hidden bg-[#b88a2f] px-6 py-24 text-[#191814] md:px-10 lg:px-20 lg:py-32">
+      {/* ATMOSPHERE */}
+      <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.05),transparent_35%,rgba(0,0,0,0.06))]" />
 
-      {/* =========================
-          DARK CINEMATIC GRADIENTS
-      ========================= */}
+      <div className="absolute left-[-12rem] top-[-10rem] h-[34rem] w-[34rem] rounded-full bg-[#f4d27d]/15 blur-[160px]" />
 
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(14,18,14,0.28),transparent_35%)] pointer-events-none" />
+      <div className="absolute bottom-[-12rem] right-[-10rem] h-[32rem] w-[32rem] rounded-full bg-[#7d5a14]/10 blur-[180px]" />
 
-      <div className="absolute top-[-10%] left-[-5%] w-[500px] h-[500px] bg-[#0E120E]/20 blur-[140px] rounded-full pointer-events-none" />
+      {/* GRID */}
+      <div className="absolute inset-0 opacity-[0.04]">
+        <div
+          className="h-full w-full"
+          style={{
+            backgroundImage: `
+              linear-gradient(rgba(25,24,20,0.14) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(25,24,20,0.14) 1px, transparent 1px)
+            `,
+            backgroundSize: "72px 72px",
+          }}
+        />
+      </div>
 
-      <div className="absolute bottom-[-10%] right-[-5%] w-[400px] h-[400px] bg-[#0E120E]/20 blur-[160px] rounded-full pointer-events-none" />
-
-      {/* =========================
-          GRID TEXTURE
-      ========================= */}
-
-      <div
-        className="
-          absolute inset-0 opacity-[0.04]
-          bg-[linear-gradient(to_right,#0E120E_1px,transparent_1px),linear-gradient(to_bottom,#0E120E_1px,transparent_1px)]
-          bg-[size:80px_80px]
-          pointer-events-none
-        "
-      />
-
-      {/* =========================
-          HEADING
-      ========================= */}
-
+      {/* FLOATING ORBIT */}
       <motion.div
-        variants={fadeUp}
-        initial="hidden"
-        animate="show"
-        className="max-w-4xl mb-20 relative z-10"
+        animate={{
+          rotate: 360,
+        }}
+        transition={{
+          duration: 30,
+          repeat: Infinity,
+          ease: "linear",
+        }}
+        className="pointer-events-none fixed right-[-10rem] top-1/2 z-0 -translate-y-1/2"
       >
+        <div className="relative flex h-[24rem] w-[24rem] items-center justify-center rounded-full border border-[#191814]/[0.06] md:h-[34rem] md:w-[34rem] lg:h-[42rem] lg:w-[42rem]">
+          <div className="absolute h-[70%] w-[70%] rounded-full border border-[#191814]/[0.05]" />
 
-        <motion.p
-          initial={{
-            opacity: 0,
-            y: 20,
-          }}
-          animate={{
-            opacity: 1,
-            y: 0,
-          }}
-          transition={{
-            delay: 0.1,
-            duration: 0.7,
-          }}
-          className="
-            text-[#0E120E]/70
-            uppercase
-            tracking-[0.3em]
-            text-xs
-            mb-5
-          "
-        >
-          Let&apos;s Build Something Great
-        </motion.p>
+          <div className="absolute h-[40%] w-[40%] rounded-full border border-[#191814]/[0.04]" />
 
-        <h1
-          className="
-            text-5xl
-            md:text-7xl
-            xl:text-[92px]
-            font-semibold
-            leading-[0.95]
-            tracking-[-0.04em]
-          "
-        >
-          Start your
-          <span className="block text-[#EFDAAD]">
-            next project.
-          </span>
-        </h1>
-
-        <p
-          className="
-            mt-8
-            text-[#0E120E]/75
-            max-w-2xl
-            text-sm
-            md:text-lg
-            leading-relaxed
-          "
-        >
-          Tell us about your vision, goals, and
-          requirements. We design and build modern
-          digital experiences crafted for scale,
-          performance, and long-term growth.
-        </p>
-
+          <motion.div
+            animate={{
+              scale: [1, 1.08, 1],
+            }}
+            transition={{
+              duration: 6,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            className="h-6 w-6 rounded-full bg-[#191814]/20 blur-[1px] md:h-10 md:w-10"
+          />
+        </div>
       </motion.div>
 
-      {/* =========================
-          FORM WRAPPER
-      ========================= */}
-
-      <motion.div
-        variants={fadeUp}
-        initial="hidden"
-        animate="show"
-        className="
-          relative z-10
-          max-w-6xl
-          mx-auto
-          rounded-[32px]
-          border border-[#0E120E]/10
-          bg-white/10
-          backdrop-blur-2xl
-          overflow-hidden
-          shadow-[0_20px_80px_rgba(14,18,14,0.18)]
-        "
-      >
-
-        {/* GLOW BORDER */}
-        <div
-          className="
-            absolute inset-0
-            rounded-[32px]
-            p-[1px]
-            bg-gradient-to-br
-            from-[#EFDAAD]/20
-            via-transparent
-            to-[#0E120E]/20
-            pointer-events-none
-          "
-        />
-
-        <div className="grid lg:grid-cols-[0.9fr_1.1fr]">
-
-          {/* =========================
-              LEFT SIDE
-          ========================= */}
-
-          <div
-            className="
-              border-b lg:border-b-0 lg:border-r
-              border-[#0E120E]/10
-              p-10 md:p-14
-              flex flex-col justify-between
-            "
+      <div className="relative z-10 mx-auto max-w-7xl">
+        <div className="grid gap-20 lg:grid-cols-[1fr_0.8fr] lg:gap-28">
+          {/* LEFT */}
+          <motion.div
+            initial={{
+              opacity: 0,
+              y: 40,
+            }}
+            animate={{
+              opacity: 1,
+              y: 0,
+            }}
+            transition={{
+              duration: 1,
+              ease: "easeOut",
+            }}
+            className="max-w-4xl"
           >
+            {/* LABEL */}
+            <div className="mb-8 inline-flex items-center gap-3 rounded-full border border-[#191814]/10 bg-white/10 px-5 py-2 backdrop-blur-xl">
+              <Sparkles className="h-4 w-4" />
 
-            <div>
-
-              <p
-                className="
-                  text-[#0E120E]/60
-                  uppercase
-                  tracking-[0.25em]
-                  text-xs
-                  mb-6
-                "
-              >
-                Why Work With Us
-              </p>
-
-              <h2
-                className="
-                  text-3xl md:text-5xl
-                  font-semibold
-                  leading-tight
-                  tracking-[-0.03em]
-                "
-              >
-                We create
-                premium digital
-                experiences.
-              </h2>
-
-              <p
-                className="
-                  mt-6
-                  text-[#0E120E]/70
-                  leading-relaxed
-                  text-sm
-                  md:text-base
-                  max-w-md
-                "
-              >
-                Combining software engineering,
-                modern UI/UX, cloud infrastructure,
-                and scalable systems to build
-                refined digital products.
-              </p>
+              <span className="text-[10px] uppercase tracking-[0.35em] text-[#191814]/70 md:text-xs">
+                START A PROJECT
+              </span>
             </div>
 
-            {/* FEATURES */}
-            <motion.div
-              variants={stagger}
-              initial="hidden"
-              animate="show"
-              className="mt-14 space-y-4"
-            >
-              {[
-                "Custom Software Development",
-                "Modern UI/UX Design",
-                "Cloud & DevOps Solutions",
-                "Scalable Digital Infrastructure",
-              ].map((item, i) => (
-                <motion.div
-                  key={i}
-                  variants={fadeUp}
-                  className="flex items-center gap-3"
-                >
-                  <div className="w-2 h-2 rounded-full bg-[#0E120E]" />
+            {/* TITLE */}
+            <h1 className="text-5xl font-semibold leading-[0.88] tracking-[-0.05em] md:text-7xl lg:text-[7.5rem]">
+              Build
+              <br />
+              Something
+              <br />
+              Meaningful.
+            </h1>
 
-                  <p className="text-sm md:text-base text-[#0E120E]/80">
+            {/* DESCRIPTION */}
+            <p className="mt-10 max-w-2xl text-base leading-relaxed text-[#191814]/72 md:text-xl">
+              We design and engineer modern digital systems focused on clarity,
+              scalability, and long-term product quality.
+            </p>
+
+            {/* MINIMAL DETAILS */}
+            <div className="mt-16 space-y-5 border-l border-[#191814]/10 pl-6">
+              {[
+                "Scalable modern architecture",
+                "Premium user experiences",
+                "Thoughtful engineering systems",
+              ].map((item, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: index * 0.1 }}
+                  className="flex items-center gap-4"
+                >
+                  <div className="h-2 w-2 rounded-full bg-[#191814]" />
+
+                  <p className="text-sm tracking-wide text-[#191814]/75 md:text-base">
                     {item}
                   </p>
                 </motion.div>
               ))}
-            </motion.div>
-          </div>
-
-          {/* =========================
-              FORM
-          ========================= */}
-
-          <form
-            onSubmit={handleSubmit}
-            className="p-10 md:p-14"
-          >
-
-            <div className="grid md:grid-cols-2 gap-6">
-
-              {fields.map((field, index) => (
-                <motion.div
-                  key={index}
-                  variants={fadeUp}
-                  initial="hidden"
-                  animate="show"
-                >
-                  <label
-                    htmlFor={field.name}
-                    className="
-                      block
-                      text-sm
-                      mb-3
-                      text-[#0E120E]/70
-                    "
-                  >
-                    {field.label}
-                  </label>
-
-                  <input
-                    id={field.name}
-                    type={field.type || "text"}
-                    name={field.name}
-                    value={form[field.name]}
-                    onChange={handleChange}
-                    className="
-                      w-full
-                      bg-[#EFDAAD]/30
-                      border border-[#0E120E]/10
-                      rounded-2xl
-                      px-5
-                      py-4
-                      outline-none
-                      transition-all
-                      duration-300
-                      placeholder:text-[#0E120E]/30
-                      focus:border-[#0E120E]/30
-                      focus:bg-[#EFDAAD]/45
-                    "
-                  />
-                </motion.div>
-              ))}
             </div>
+          </motion.div>
 
-            {/* TEXTAREA */}
-            <motion.div
-              variants={fadeUp}
-              initial="hidden"
-              animate="show"
-              className="mt-6"
-            >
-              <label
-                htmlFor="description"
-                className="
-                  block
-                  text-sm
-                  mb-3
-                  text-[#0E120E]/70
-                "
-              >
-                Project Details
-              </label>
+          {/* FORM */}
+          <motion.div
+            initial={{
+              opacity: 0,
+              y: 50,
+            }}
+            animate={{
+              opacity: 1,
+              y: 0,
+            }}
+            transition={{
+              duration: 1,
+              delay: 0.1,
+            }}
+            className="relative"
+          >
+            {/* FORM CONTAINER */}
+            <div className="relative overflow-hidden rounded-[2.5rem] border border-[#191814]/10 bg-white/[0.08] p-6 shadow-[0_20px_80px_rgba(0,0,0,0.12)] backdrop-blur-2xl md:p-10">
+              {/* LIGHT */}
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.16),transparent_45%)]" />
 
-              <textarea
-                id="description"
-                name="description"
-                value={form.description}
-                onChange={handleChange}
-                rows={6}
-                placeholder="Tell us about your project..."
-                className="
-                  w-full
-                  resize-none
-                  bg-[#EFDAAD]/30
-                  border border-[#0E120E]/10
-                  rounded-2xl
-                  px-5
-                  py-4
-                  outline-none
-                  transition-all
-                  duration-300
-                  placeholder:text-[#0E120E]/30
-                  focus:border-[#0E120E]/30
-                  focus:bg-[#EFDAAD]/45
-                "
-              />
-            </motion.div>
+              <div className="relative z-10">
+                <div className="mb-10">
+                  <p className="mb-4 text-xs uppercase tracking-[0.35em] text-[#191814]/45">
+                    PROJECT DETAILS
+                  </p>
 
-            {/* BUTTON */}
-            <motion.button
-              variants={fadeUp}
-              initial="hidden"
-              animate="show"
-              whileHover={{
-                scale: 1.02,
-              }}
-              whileTap={{
-                scale: 0.98,
-              }}
-              type="submit"
-              className="
-                group
-                mt-8
-                inline-flex
-                items-center
-                gap-3
-                rounded-2xl
-                bg-[#0E120E]
-                text-[#EFDAAD]
-                px-7
-                py-4
-                font-medium
-                transition-all
-                duration-300
-                hover:bg-[#141914]
-              "
-            >
-              Send Inquiry
+                  <h2 className="text-3xl font-semibold leading-tight md:text-4xl">
+                    Tell us what you're building.
+                  </h2>
+                </div>
 
-              <ArrowUpRight
-                size={18}
-                className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
-              />
-            </motion.button>
+                <form
+                  onSubmit={handleSubmit}
+                  className="space-y-5"
+                >
+                  {/* INPUTS */}
+                  <div className="grid gap-5 md:grid-cols-2">
+                    <input
+                      type="text"
+                      name="firstName"
+                      placeholder="First Name"
+                      value={form.firstName}
+                      onChange={handleChange}
+                      required
+                      className="h-14 rounded-2xl border border-[#191814]/10 bg-white/[0.06] px-5 text-sm outline-none transition-all duration-300 placeholder:text-[#191814]/35 focus:border-[#191814]/20 focus:bg-white/[0.10]"
+                    />
 
-          </form>
+                    <input
+                      type="text"
+                      name="lastName"
+                      placeholder="Last Name"
+                      value={form.lastName}
+                      onChange={handleChange}
+                      required
+                      className="h-14 rounded-2xl border border-[#191814]/10 bg-white/[0.06] px-5 text-sm outline-none transition-all duration-300 placeholder:text-[#191814]/35 focus:border-[#191814]/20 focus:bg-white/[0.10]"
+                    />
+
+                    <input
+                      type="text"
+                      name="phone"
+                      placeholder="Phone Number"
+                      value={form.phone}
+                      onChange={handleChange}
+                      required
+                      className="h-14 rounded-2xl border border-[#191814]/10 bg-white/[0.06] px-5 text-sm outline-none transition-all duration-300 placeholder:text-[#191814]/35 focus:border-[#191814]/20 focus:bg-white/[0.10]"
+                    />
+
+                    <input
+                      type="email"
+                      name="email"
+                      placeholder="Email Address"
+                      value={form.email}
+                      onChange={handleChange}
+                      required
+                      className="h-14 rounded-2xl border border-[#191814]/10 bg-white/[0.06] px-5 text-sm outline-none transition-all duration-300 placeholder:text-[#191814]/35 focus:border-[#191814]/20 focus:bg-white/[0.10]"
+                    />
+                  </div>
+
+                  {/* TEXTAREA */}
+                  <textarea
+                    name="description"
+                    value={form.description}
+                    onChange={handleChange}
+                    rows={7}
+                    required
+                    placeholder="Tell us about your project, goals, or ideas..."
+                    className="w-full rounded-[2rem] border border-[#191814]/10 bg-white/[0.06] px-5 py-5 text-sm leading-relaxed outline-none transition-all duration-300 placeholder:text-[#191814]/35 focus:border-[#191814]/20 focus:bg-white/[0.10]"
+                  />
+
+                  {/* BUTTON */}
+                  <motion.button
+                    whileHover={{
+                      scale: 1.02,
+                    }}
+                    whileTap={{
+                      scale: 0.98,
+                    }}
+                    type="submit"
+                    className="group relative inline-flex w-full items-center justify-center gap-4 overflow-hidden rounded-full border border-[#191814]/10 bg-[#191814] px-8 py-5 text-sm uppercase tracking-[0.28em] text-[#b88a2f] transition-all duration-300 hover:bg-[#c08f31] hover:text-[#191814] hover:shadow-[0_0_50px_rgba(184,138,47,0.25)]"
+                  >
+                    {/* SHINE */}
+                    <motion.div
+                      initial={{ x: "-120%" }}
+                      whileHover={{ x: "120%" }}
+                      transition={{
+                        duration: 1.1,
+                        ease: "easeOut",
+                      }}
+                      className="absolute inset-y-0 w-[35%] rotate-12 bg-gradient-to-r from-transparent via-white/20 to-transparent blur-xl"
+                    />
+
+                    <span className="relative z-10">
+                      Start Your Project
+                    </span>
+
+                    <ArrowUpRight className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:rotate-45" />
+                  </motion.button>
+                </form>
+              </div>
+            </div>
+          </motion.div>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }
