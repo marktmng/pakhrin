@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 
 function Footer() {
   return (
@@ -166,13 +166,31 @@ function Footer() {
               <div className="space-y-4">
 
                 {[
-                  "LinkedIn",
-                  "Instagram",
-                  "Facebook",
-                  "YouTube",
+                  {
+                    name: "LinkedIn",
+                    href: "https://linkedin.com/company/pakhreen",
+                  },
+
+                  {
+                    name: "Instagram",
+                    href: "https://www.instagram.com/pakhreen.it/",
+                  },
+
+                  {
+                    name: "Facebook",
+                    href: "https://www.facebook.com/pakhreen.it/",
+                  },
+
+                  {
+                    name: "YouTube",
+                    href: "https://youtube.com/",
+                  },
                 ].map((item, i) => (
-                  <button
+                  <a
                     key={i}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="
                       group
                       w-full
@@ -206,11 +224,11 @@ function Footer() {
                           font-semibold
                         "
                       >
-                        {item.charAt(0)}
+                        {item.name.charAt(0)}
                       </div>
 
                       <span className="font-medium">
-                        {item}
+                        {item.name}
                       </span>
                     </div>
 
@@ -223,7 +241,7 @@ function Footer() {
                         group-hover:translate-x-1
                       "
                     />
-                  </button>
+                  </a>
                 ))}
               </div>
             </div>

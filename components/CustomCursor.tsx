@@ -1,26 +1,25 @@
 "use client";
 
 import {
-    motion,
-    useMotionValue,
-    useSpring,
+  motion,
+  useMotionValue,
+  useSpring,
 } from "framer-motion";
 
 import {
-    useEffect,
-    useState,
+  useEffect,
+  useState,
 } from "react";
 
 export default function CustomCursor() {
-
   const [mounted, setMounted] =
     useState(false);
 
   const [isDesktop, setIsDesktop] =
     useState(false);
 
-  const [isDarkSection, setIsDarkSection] =
-    useState(true);
+  const [isLightBackground, setIsLightBackground] =
+    useState(false);
 
   const [isPointer, setIsPointer] =
     useState(false);
@@ -68,13 +67,29 @@ export default function CustomCursor() {
   }, []);
 
   useEffect(() => {
-
     if (!isDesktop) return;
+
+    const getBrightness = (
+      rgbString: string
+    ) => {
+      const match =
+        rgbString.match(/\d+/g);
+
+      if (!match) return 0;
+
+      const [r, g, b] = match.map(Number);
+
+      return (
+        (r * 299 +
+          g * 587 +
+          b * 114) /
+        1000
+      );
+    };
 
     const moveCursor = (
       e: MouseEvent
     ) => {
-
       mouseX.set(e.clientX - 10);
       mouseY.set(e.clientY - 10);
 
@@ -87,21 +102,48 @@ export default function CustomCursor() {
       if (!element) return;
 
       /* =========================
-         DARK / LIGHT DETECTION
+         BACKGROUND DETECTION
       ========================= */
 
-      const bg =
-        window.getComputedStyle(element)
-          .backgroundColor;
+      let current: HTMLElement | null =
+        element;
 
-      if (
-        bg.includes("14, 18, 14") ||
-        bg.includes("0, 0, 0")
-      ) {
-        setIsDarkSection(true);
-      } else {
-        setIsDarkSection(false);
+      let background =
+        "rgb(14,18,14)";
+
+      while (current) {
+        const styles =
+          window.getComputedStyle(
+            current
+          );
+
+        const bg =
+          styles.backgroundColor;
+
+        if (
+          bg &&
+          bg !== "transparent" &&
+          bg !== "rgba(0, 0, 0, 0)"
+        ) {
+          background = bg;
+          break;
+        }
+
+        current =
+          current.parentElement;
       }
+
+      const brightness =
+        getBrightness(background);
+
+      /* 
+        > 140 = LIGHT BG
+        <= 140 = DARK BG
+      */
+
+      setIsLightBackground(
+        brightness > 140
+      );
 
       /* =========================
          INTERACTIVE ELEMENTS
@@ -109,7 +151,13 @@ export default function CustomCursor() {
 
       const clickable =
         element.closest(
-          "a, button, input, textarea"
+          `
+          a,
+          button,
+          input,
+          textarea,
+          [role="button"]
+          `
         );
 
       setIsPointer(!!clickable);
@@ -126,7 +174,6 @@ export default function CustomCursor() {
         moveCursor
       );
     };
-
   }, [
     isDesktop,
     mouseX,
@@ -141,6 +188,11 @@ export default function CustomCursor() {
     return null;
   }
 
+  const cursorColor =
+    isLightBackground
+      ? "#0E120E"
+      : "#B68A2D";
+
   return (
     <motion.div
       className="
@@ -149,22 +201,20 @@ export default function CustomCursor() {
         left-0
         z-[999999]
         pointer-events-none
+        mix-blend-normal
       "
       style={{
         x: smoothX,
         y: smoothY,
       }}
     >
-
       {/* OUTER */}
       <motion.div
         animate={{
           width: isPointer ? 42 : 22,
           height: isPointer ? 42 : 22,
 
-          borderColor: isDarkSection
-            ? "#B68A2D"
-            : "#0E120E",
+          borderColor: cursorColor,
 
           rotate: isPointer ? 45 : 0,
         }}
@@ -179,20 +229,22 @@ export default function CustomCursor() {
           left-[-11px]
           border
           rounded-[6px]
+          backdrop-blur-[1px]
         "
       />
 
       {/* INNER */}
       <motion.div
         animate={{
-          backgroundColor: isDarkSection
-            ? "#B68A2D"
-            : "#0E120E",
+          backgroundColor:
+            cursorColor,
 
           width: isPointer ? 10 : 18,
           height: isPointer ? 10 : 18,
 
-          rotate: isPointer ? -45 : 0,
+          rotate: isPointer
+            ? -45
+            : 0,
         }}
         transition={{
           type: "spring",
@@ -201,7 +253,7 @@ export default function CustomCursor() {
         }}
         className="
           rounded-[4px]
-          shadow-[0_0_30px_rgba(14,18,14,0.18)]
+          shadow-[0_0_24px_rgba(0,0,0,0.15)]
         "
       />
     </motion.div>
