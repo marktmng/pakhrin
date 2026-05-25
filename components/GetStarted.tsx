@@ -25,9 +25,11 @@ const fadeUp: Variants = {
     opacity: 0,
     y: 60,
   },
+
   show: {
     opacity: 1,
     y: 0,
+
     transition: {
       duration: 0.9,
       ease: [0.22, 1, 0.36, 1],
@@ -37,6 +39,7 @@ const fadeUp: Variants = {
 
 const stagger: Variants = {
   hidden: {},
+
   show: {
     transition: {
       staggerChildren: 0.08,
@@ -83,14 +86,17 @@ export default function GetStarted() {
       label: "First Name",
       name: "firstName",
     },
+
     {
       label: "Last Name",
       name: "lastName",
     },
+
     {
       label: "Phone Number",
       name: "phone",
     },
+
     {
       label: "Email Address",
       name: "email",
@@ -99,18 +105,33 @@ export default function GetStarted() {
   ];
 
   return (
-    <section className="relative overflow-hidden bg-[#070707] text-white min-h-screen px-6 md:px-20 py-28">
+    <section className="relative overflow-hidden bg-[#B68A2D] text-[#0E120E] min-h-screen px-6 md:px-20 py-28">
 
       {/* =========================
-          Background Glow
+          DARK CINEMATIC GRADIENTS
       ========================= */}
 
-      <div className="absolute top-[-10%] left-[-5%] w-[500px] h-[500px] bg-[#B88A2F]/10 blur-[140px] rounded-full pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(14,18,14,0.28),transparent_35%)] pointer-events-none" />
 
-      <div className="absolute bottom-[-10%] right-[-5%] w-[400px] h-[400px] bg-[#B88A2F]/10 blur-[140px] rounded-full pointer-events-none" />
+      <div className="absolute top-[-10%] left-[-5%] w-[500px] h-[500px] bg-[#0E120E]/20 blur-[140px] rounded-full pointer-events-none" />
+
+      <div className="absolute bottom-[-10%] right-[-5%] w-[400px] h-[400px] bg-[#0E120E]/20 blur-[160px] rounded-full pointer-events-none" />
 
       {/* =========================
-          Heading
+          GRID TEXTURE
+      ========================= */}
+
+      <div
+        className="
+          absolute inset-0 opacity-[0.04]
+          bg-[linear-gradient(to_right,#0E120E_1px,transparent_1px),linear-gradient(to_bottom,#0E120E_1px,transparent_1px)]
+          bg-[size:80px_80px]
+          pointer-events-none
+        "
+      />
+
+      {/* =========================
+          HEADING
       ========================= */}
 
       <motion.div
@@ -134,7 +155,7 @@ export default function GetStarted() {
             duration: 0.7,
           }}
           className="
-            text-[#D4A63F]
+            text-[#0E120E]/70
             uppercase
             tracking-[0.3em]
             text-xs
@@ -155,7 +176,7 @@ export default function GetStarted() {
           "
         >
           Start your
-          <span className="block text-[#D4A63F]">
+          <span className="block text-[#EFDAAD]">
             next project.
           </span>
         </h1>
@@ -163,7 +184,7 @@ export default function GetStarted() {
         <p
           className="
             mt-8
-            text-white/60
+            text-[#0E120E]/75
             max-w-2xl
             text-sm
             md:text-lg
@@ -179,7 +200,7 @@ export default function GetStarted() {
       </motion.div>
 
       {/* =========================
-          Form Wrapper
+          FORM WRAPPER
       ========================= */}
 
       <motion.div
@@ -191,24 +212,24 @@ export default function GetStarted() {
           max-w-6xl
           mx-auto
           rounded-[32px]
-          border border-white/10
-          bg-white/[0.03]
+          border border-[#0E120E]/10
+          bg-white/10
           backdrop-blur-2xl
           overflow-hidden
-          shadow-[0_20px_80px_rgba(0,0,0,0.45)]
+          shadow-[0_20px_80px_rgba(14,18,14,0.18)]
         "
       >
 
-        {/* Gold Gradient Border */}
+        {/* GLOW BORDER */}
         <div
           className="
             absolute inset-0
             rounded-[32px]
             p-[1px]
             bg-gradient-to-br
-            from-[#D4A63F]/40
+            from-[#EFDAAD]/20
             via-transparent
-            to-[#D4A63F]/10
+            to-[#0E120E]/20
             pointer-events-none
           "
         />
@@ -216,13 +237,13 @@ export default function GetStarted() {
         <div className="grid lg:grid-cols-[0.9fr_1.1fr]">
 
           {/* =========================
-              Left Content
+              LEFT SIDE
           ========================= */}
 
           <div
             className="
               border-b lg:border-b-0 lg:border-r
-              border-white/10
+              border-[#0E120E]/10
               p-10 md:p-14
               flex flex-col justify-between
             "
@@ -232,7 +253,7 @@ export default function GetStarted() {
 
               <p
                 className="
-                  text-[#D4A63F]
+                  text-[#0E120E]/60
                   uppercase
                   tracking-[0.25em]
                   text-xs
@@ -258,234 +279,187 @@ export default function GetStarted() {
               <p
                 className="
                   mt-6
-                  text-white/60
+                  text-[#0E120E]/70
                   leading-relaxed
-                  text-sm md:text-base
+                  text-sm
+                  md:text-base
+                  max-w-md
                 "
               >
-                From design systems and scalable
-                platforms to high-converting user
-                experiences — we help ambitious
-                brands stand out digitally.
+                Combining software engineering,
+                modern UI/UX, cloud infrastructure,
+                and scalable systems to build
+                refined digital products.
               </p>
-
             </div>
 
-            {/* Stats */}
-            <div className="mt-14 space-y-6">
-
+            {/* FEATURES */}
+            <motion.div
+              variants={stagger}
+              initial="hidden"
+              animate="show"
+              className="mt-14 space-y-4"
+            >
               {[
-                "Modern scalable architecture",
-                "Luxury-focused UI/UX systems",
-                "Fast communication & delivery",
-              ].map((item) => (
-                <div
-                  key={item}
-                  className="
-                    flex items-center gap-4
-                    text-white/80
-                  "
+                "Custom Software Development",
+                "Modern UI/UX Design",
+                "Cloud & DevOps Solutions",
+                "Scalable Digital Infrastructure",
+              ].map((item, i) => (
+                <motion.div
+                  key={i}
+                  variants={fadeUp}
+                  className="flex items-center gap-3"
                 >
-                  <div className="w-2 h-2 rounded-full bg-[#D4A63F]" />
+                  <div className="w-2 h-2 rounded-full bg-[#0E120E]" />
 
-                  <span>{item}</span>
-                </div>
+                  <p className="text-sm md:text-base text-[#0E120E]/80">
+                    {item}
+                  </p>
+                </motion.div>
               ))}
-
-            </div>
-
+            </motion.div>
           </div>
 
           {/* =========================
-              Form
+              FORM
           ========================= */}
 
-          <motion.form
+          <form
             onSubmit={handleSubmit}
-            variants={stagger}
-            initial="hidden"
-            animate="show"
-            className="p-10 md:p-14 space-y-8"
+            className="p-10 md:p-14"
           >
 
-            {/* Input Fields */}
-            {fields.map((field) => (
-              <motion.div
-                key={field.name}
-                variants={fadeUp}
-                className="space-y-3"
-              >
+            <div className="grid md:grid-cols-2 gap-6">
 
-                <label
-                  className="
-                    text-sm
-                    text-white/70
-                    tracking-wide
-                  "
+              {fields.map((field, index) => (
+                <motion.div
+                  key={index}
+                  variants={fadeUp}
+                  initial="hidden"
+                  animate="show"
                 >
-                  {field.label}
-                </label>
-
-                <div
-                  className="
-                    relative
-                    group
-                  "
-                >
+                  <label
+                    htmlFor={field.name}
+                    className="
+                      block
+                      text-sm
+                      mb-3
+                      text-[#0E120E]/70
+                    "
+                  >
+                    {field.label}
+                  </label>
 
                   <input
+                    id={field.name}
                     type={field.type || "text"}
                     name={field.name}
                     value={form[field.name]}
                     onChange={handleChange}
-                    placeholder={`Enter your ${field.label.toLowerCase()}`}
                     className="
                       w-full
-                      bg-white/[0.03]
-                      border border-white/10
-                      text-white
+                      bg-[#EFDAAD]/30
+                      border border-[#0E120E]/10
+                      rounded-2xl
                       px-5
                       py-4
-                      rounded-2xl
                       outline-none
-                      transition-all duration-300
-                      placeholder:text-white/30
-                      focus:border-[#D4A63F]
-                      focus:bg-white/[0.05]
-                      focus:shadow-[0_0_30px_rgba(212,166,63,0.12)]
+                      transition-all
+                      duration-300
+                      placeholder:text-[#0E120E]/30
+                      focus:border-[#0E120E]/30
+                      focus:bg-[#EFDAAD]/45
                     "
                   />
+                </motion.div>
+              ))}
+            </div>
 
-                  {/* Animated Border Glow */}
-                  <div
-                    className="
-                      absolute inset-0 rounded-2xl
-                      opacity-0 group-focus-within:opacity-100
-                      transition-opacity duration-300
-                      pointer-events-none
-                      bg-[linear-gradient(90deg,transparent,rgba(212,166,63,0.12),transparent)]
-                    "
-                  />
-
-                </div>
-
-              </motion.div>
-            ))}
-
-            {/* Textarea */}
+            {/* TEXTAREA */}
             <motion.div
               variants={fadeUp}
-              className="space-y-3"
+              initial="hidden"
+              animate="show"
+              className="mt-6"
             >
-
               <label
+                htmlFor="description"
                 className="
+                  block
                   text-sm
-                  text-white/70
-                  tracking-wide
+                  mb-3
+                  text-[#0E120E]/70
                 "
               >
-                Project Description
+                Project Details
               </label>
 
               <textarea
+                id="description"
                 name="description"
                 value={form.description}
                 onChange={handleChange}
-                rows={7}
-                placeholder="Tell us about your project, vision, timeline, and any specific requirements..."
+                rows={6}
+                placeholder="Tell us about your project..."
                 className="
                   w-full
-                  bg-white/[0.03]
-                  border border-white/10
-                  text-white
+                  resize-none
+                  bg-[#EFDAAD]/30
+                  border border-[#0E120E]/10
+                  rounded-2xl
                   px-5
                   py-4
-                  rounded-2xl
                   outline-none
-                  resize-none
-                  transition-all duration-300
-                  placeholder:text-white/30
-                  focus:border-[#D4A63F]
-                  focus:bg-white/[0.05]
-                  focus:shadow-[0_0_30px_rgba(212,166,63,0.12)]
+                  transition-all
+                  duration-300
+                  placeholder:text-[#0E120E]/30
+                  focus:border-[#0E120E]/30
+                  focus:bg-[#EFDAAD]/45
                 "
               />
-
             </motion.div>
 
-            {/* Button */}
-            <motion.div
+            {/* BUTTON */}
+            <motion.button
               variants={fadeUp}
-              className="pt-4"
+              initial="hidden"
+              animate="show"
+              whileHover={{
+                scale: 1.02,
+              }}
+              whileTap={{
+                scale: 0.98,
+              }}
+              type="submit"
+              className="
+                group
+                mt-8
+                inline-flex
+                items-center
+                gap-3
+                rounded-2xl
+                bg-[#0E120E]
+                text-[#EFDAAD]
+                px-7
+                py-4
+                font-medium
+                transition-all
+                duration-300
+                hover:bg-[#141914]
+              "
             >
+              Send Inquiry
 
-              <motion.button
-                whileHover={{
-                  scale: 1.03,
-                }}
-                whileTap={{
-                  scale: 0.97,
-                }}
-                type="submit"
-                className="
-                  group
-                  relative
-                  overflow-hidden
-                  inline-flex
-                  items-center
-                  gap-3
-                  bg-[#D4A63F]
-                  text-black
-                  px-8
-                  py-4
-                  rounded-full
-                  font-medium
-                  tracking-wide
-                  transition-all duration-300
-                  hover:shadow-[0_10px_40px_rgba(212,166,63,0.35)]
-                "
-              >
+              <ArrowUpRight
+                size={18}
+                className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
+              />
+            </motion.button>
 
-                <span className="relative z-10">
-                  Send Message
-                </span>
-
-                <motion.div
-                  whileHover={{
-                    x: 4,
-                    y: -4,
-                  }}
-                  className="relative z-10"
-                >
-                  <ArrowUpRight size={18} />
-                </motion.div>
-
-                {/* Shine */}
-                <div
-                  className="
-                    absolute inset-0
-                    translate-x-[-120%]
-                    group-hover:translate-x-[120%]
-                    transition-transform duration-1000
-                    bg-gradient-to-r
-                    from-transparent
-                    via-white/30
-                    to-transparent
-                    skew-x-[-20deg]
-                  "
-                />
-
-              </motion.button>
-
-            </motion.div>
-
-          </motion.form>
-
+          </form>
         </div>
-
       </motion.div>
-
     </section>
   );
 }

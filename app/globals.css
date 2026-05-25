@@ -27,3 +27,35 @@ body {
 html {
   scroll-behavior: smooth;
 }
+
+/* =========================
+   CUSTOM CURSOR
+========================= */
+
+@media (min-width: 769px) {
+
+  html,
+  body,
+  a,
+  button,
+  input,
+  textarea,
+  select,
+  * {
+    cursor: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+
+  html,
+  body,
+  a,
+  button,
+  input,
+  textarea,
+  select,
+  * {
+    cursor: auto !important;
+  }
+}
