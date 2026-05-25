@@ -213,157 +213,118 @@ export default function Home() {
       </motion.section>
 
       {/* VIDEO BANNER */}
-          <section className="relative w-full h-[72vh] md:h-[92vh] overflow-hidden bg-[#0E120E]">
+<section className="relative w-full h-[70vh] md:h-[92vh] overflow-hidden bg-[#0E120E]">
 
-            {/* VIDEO */}
-            <video
-              src="/videos/pakhrin-video.mp4"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              className="
-                absolute
-                inset-0
-                w-full
-                h-full
-                object-contain
-                md:object-cover
-                bg-[#0E120E]
-              "
-            />
+  {/* VIDEO */}
+  <video
+    ref={videoRef}
+    src="/videos/pakhrin-video.mp4"
+    autoPlay
+    muted
+    loop
+    playsInline
+    preload="auto"
+    className="
+      absolute
+      inset-0
+      w-full
+      h-full
+      object-cover
+    "
+  />
 
-            {/* OVERLAY */}
-            <div
-              className="
-                absolute
-                inset-0
-                bg-[#0E120E]/20
-              "
-            />
+  {/* DARK OVERLAY */}
+  <div
+    className="
+      absolute
+      inset-0
+      bg-black/25
+    "
+  />
 
-            {/* CINEMATIC GRADIENT */}
-            <div
-              className="
-                absolute
-                inset-0
-                bg-[linear-gradient(to_bottom,rgba(14,18,14,0.1),rgba(14,18,14,0.55))]
-              "
-            />
+  {/* CINEMATIC GRADIENT */}
+  <div
+    className="
+      absolute
+      inset-0
+      bg-[linear-gradient(to_bottom,rgba(14,18,14,0.15),rgba(14,18,14,0.45))]
+    "
+  />
 
-            {/* TOP GLOW */}
-            <div
-              className="
-                absolute
-                top-[-20%]
-                left-[-10%]
-                w-[600px]
-                h-[600px]
-                bg-[#B68A2D]/10
-                blur-[140px]
-                rounded-full
-              "
-            />
+  {/* GLOW */}
+  <div
+    className="
+      absolute
+      top-[-20%]
+      left-[-10%]
+      w-[600px]
+      h-[600px]
+      bg-[#B68A2D]/10
+      blur-[140px]
+      rounded-full
+    "
+  />
 
-            {/* SIDE GLOW */}
-            <div
-              className="
-                absolute
-                bottom-[-10%]
-                right-[-10%]
-                w-[500px]
-                h-[500px]
-                bg-[#0E120E]/30
-                blur-[160px]
-                rounded-full
-              "
-            />
+  {/* BOTTOM FADE */}
+  <div
+    className="
+      absolute
+      bottom-0
+      left-0
+      w-full
+      h-40
+      bg-gradient-to-t
+      from-[#0E120E]
+      to-transparent
+    "
+  />
 
-            {/* BOTTOM FADE */}
-            <div
-              className="
-                absolute
-                bottom-0
-                left-0
-                w-full
-                h-40
-                bg-gradient-to-t
-                from-[#0E120E]
-                to-transparent
-              "
-            />
+  {/* CONTENT */}
+  <div
+    className="
+      relative
+      z-10
+      h-full
+      flex
+      items-end
+      px-6
+      md:px-20
+      pb-14
+      md:pb-20
+    "
+  >
 
-            {/* GRID TEXTURE */}
-            <div
-              className="
-                absolute inset-0 opacity-[0.04]
-                bg-[linear-gradient(to_right,#EFDAAD_1px,transparent_1px),linear-gradient(to_bottom,#EFDAAD_1px,transparent_1px)]
-                bg-[size:80px_80px]
-              "
-            />
+    <div className="max-w-3xl">
 
-            {/* CONTENT */}
-            <div
-              className="
-                relative
-                z-10
-                h-full
-                flex
-                items-end
-                px-6
-                md:px-20
-                pb-14
-                md:pb-20
-              "
-            >
+      <p
+        className="
+          uppercase
+          tracking-[0.3em]
+          text-[#EFDAAD]/70
+          text-xs
+          mb-5
+        "
+      >
+        Pakhreen Visual Experience
+      </p>
 
-              <div className="max-w-3xl">
-
-                <p
-                  className="
-                    uppercase
-                    tracking-[0.3em]
-                    text-[#EFDAAD]/70
-                    text-xs
-                    mb-5
-                  "
-                >
-                  Pakhreen Visual Experience
-                </p>
-
-                <h2
-                  className="
-                    text-[#EFDAAD]
-                    text-4xl
-                    md:text-7xl
-                    font-semibold
-                    leading-[0.95]
-                    tracking-[-0.04em]
-                  "
-                >
-                  Engineering
-                  cinematic digital
-                  experiences.
-                </h2>
-
-                <p
-                  className="
-                    mt-6
-                    max-w-xl
-                    text-sm
-                    md:text-lg
-                    leading-relaxed
-                    text-[#EFDAAD]/75
-                  "
-                >
-                  Combining technology, design,
-                  and innovation to craft modern
-                  digital experiences with purpose.
-                </p>
-              </div>
-            </div>
-          </section>
+      <h2
+        className="
+          text-[#EFDAAD]
+          text-4xl
+          md:text-7xl
+          font-semibold
+          leading-[0.95]
+          tracking-[-0.04em]
+        "
+      >
+        Engineering
+        cinematic digital
+        experiences.
+      </h2>
+    </div>
+  </div>
+</section>
 
       {/* VALUES */}
       <motion.section
