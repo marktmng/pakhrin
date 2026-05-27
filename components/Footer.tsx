@@ -366,7 +366,7 @@ function Footer() {
                   </Link>
 
                   <Link
-                    href="/terms"
+                    href="/terms-and-conditions"
                     className="
                       group
                       flex
