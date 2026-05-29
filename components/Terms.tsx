@@ -1,20 +1,20 @@
 "use client";
 
 import {
-    motion,
-    useScroll,
-    useTransform,
+  motion,
+  useScroll,
+  useTransform,
 } from "framer-motion";
 
 import {
-    Ban,
-    Cpu,
-    Globe,
-    Layers3,
-    Lock,
-    Scale,
-    Shield,
-    Workflow,
+  Ban,
+  Cpu,
+  Globe,
+  Layers3,
+  Lock,
+  Scale,
+  Shield,
+  Workflow,
 } from "lucide-react";
 
 import { useRef } from "react";

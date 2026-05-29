@@ -183,7 +183,7 @@ function Footer() {
 
                   {
                     name: "YouTube",
-                    href: "https://youtube.com/",
+                    href: "https://www.youtube.com/@pakhreenit",
                   },
                 ].map((item, i) => (
                   <a
@@ -281,7 +281,7 @@ function Footer() {
 
                   {
                     label: "Careers",
-                    href: "/jobs",
+                    href: "/careers",
                   },
                 ].map((item, i) => (
                   <Link

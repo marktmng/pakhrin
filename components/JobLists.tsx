@@ -16,7 +16,7 @@ const fadeUp: Variants = {
 };
 
 // 🔥 TEMP DATA (later from DB)
-const jobs = [
+const careers = [
   {
     title: "Frontend Developer",
     location: "Auckland, NZ",
@@ -60,8 +60,8 @@ export default function JobLists() {
 
       {/* JOB GRID */}
       <div className="grid md:grid-cols-3 gap-8">
-        {jobs.map((job, i) => (
-          <JobCard key={i} job={job} />
+        {careers.map((career, i) => (
+          <JobCard key={i} job={career} />
         ))}
       </div>
     </section>
