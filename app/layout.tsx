@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 
-import CustomCursor from "@/components/CustomCursor";
+import CustomCursor from "@/components/ui/CustomCursor";
+
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import SplashCursor from "@/components/ui/SplashCursor";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -33,6 +35,7 @@ export default function RootLayout({
 
         {/* CUSTOM CURSOR */}
         <CustomCursor />
+        <SplashCursor />
 
         {/* Navbar */}
         <Navbar />
