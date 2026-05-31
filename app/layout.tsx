@@ -3,9 +3,6 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 
 import CustomCursor from "@/components/ui/CustomCursor";
-
-import Footer from "@/components/Footer";
-import Navbar from "@/components/Navbar";
 import SplashCursor from "@/components/ui/SplashCursor";
 
 const inter = Inter({
@@ -31,23 +28,11 @@ export default function RootLayout({
       className={`${inter.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen flex flex-col font-sans">
-
-        {/* CUSTOM CURSOR */}
+      <body className="min-h-screen font-sans">
         <CustomCursor />
         <SplashCursor />
 
-        {/* Navbar */}
-        <Navbar />
-
-        {/* Page Content */}
-        <main className="flex-1">
-          {children}
-        </main>
-
-        {/* Footer */}
-        <Footer />
-
+        {children}
       </body>
     </html>
   );

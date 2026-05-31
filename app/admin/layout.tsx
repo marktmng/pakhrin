@@ -1,6 +1,13 @@
+import DashboardShell from "@/components/admin/DashboardShell";
 
-export default function layout() {
+export default function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <div>layout</div>
-  )
+    <DashboardShell>
+      {children}
+    </DashboardShell>
+  );
 }

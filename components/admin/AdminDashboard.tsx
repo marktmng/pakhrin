@@ -1,0 +1,309 @@
+"use client";
+
+import { motion } from "framer-motion";
+import {
+    ArrowRight,
+    Briefcase,
+    Cloud,
+    Database,
+    FileText,
+    Globe,
+    Settings,
+    ShieldCheck,
+} from "lucide-react";
+import Link from "next/link";
+
+export default function AdminDashboard() {
+  const stats = [
+    {
+      title: "Blog Management",
+      value: "Ready",
+      icon: FileText,
+    },
+    {
+      title: "Career Management",
+      value: "Ready",
+      icon: Briefcase,
+    },
+    {
+      title: "Site Settings",
+      value: "Configured",
+      icon: Settings,
+    },
+    {
+      title: "System Status",
+      value: "Operational",
+      icon: ShieldCheck,
+    },
+  ];
+
+  const actions = [
+    {
+      title: "Create Blog",
+      description:
+        "Publish articles, insights and company updates.",
+      href: "/admin/blog/new",
+      icon: FileText,
+    },
+    {
+      title: "Create Career",
+      description:
+        "Add new job opportunities to the careers page.",
+      href: "/admin/careers/new",
+      icon: Briefcase,
+    },
+    {
+      title: "Site Settings",
+      description:
+        "Manage social links, contact details and platform settings.",
+      href: "/admin/settings",
+      icon: Settings,
+    },
+  ];
+
+  const systems = [
+    {
+      title: "Database",
+      status: "Connected",
+      icon: Database,
+    },
+    {
+      title: "Cloudflare R2",
+      status: "Connected",
+      icon: Cloud,
+    },
+    {
+      title: "Website",
+      status: "Online",
+      icon: Globe,
+    },
+  ];
+
+  return (
+    <div className="space-y-10">
+      {/* Hero */}
+      <motion.div
+        initial={{ opacity: 0, y: 25 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7 }}
+      >
+        <p className="text-xs uppercase tracking-[0.45em] text-[#B5892D]/70">
+          Pakhreen Administration
+        </p>
+
+        <h1 className="mt-4 text-5xl font-semibold tracking-tight text-white md:text-6xl">
+          Control Center
+        </h1>
+
+        <p className="mt-6 max-w-3xl text-lg text-white/50">
+          Centralized management for blogs,
+          careers, infrastructure and platform
+          configuration.
+        </p>
+      </motion.div>
+
+      {/* Stats */}
+      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+        {stats.map((item, index) => {
+          const Icon = item.icon;
+
+          return (
+            <motion.div
+              key={item.title}
+              initial={{
+                opacity: 0,
+                y: 25,
+              }}
+              animate={{
+                opacity: 1,
+                y: 0,
+              }}
+              transition={{
+                delay: index * 0.1,
+              }}
+              className="
+                group
+                relative
+                overflow-hidden
+                rounded-3xl
+                border
+                border-[#B5892D]/10
+                bg-gradient-to-br
+                from-[#B5892D]/10
+                to-transparent
+                p-6
+                backdrop-blur-xl
+              "
+            >
+              <div className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100">
+                <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#B5892D]/20 blur-3xl" />
+              </div>
+
+              <div className="relative">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#B5892D]/15">
+                  <Icon
+                    size={22}
+                    className="text-[#B5892D]"
+                  />
+                </div>
+
+                <p className="text-sm text-white/50">
+                  {item.title}
+                </p>
+
+                <h3 className="mt-2 text-2xl font-semibold text-white">
+                  {item.value}
+                </h3>
+              </div>
+            </motion.div>
+          );
+        })}
+      </div>
+
+      {/* Quick Actions */}
+      <div>
+        <h2 className="mb-6 text-2xl font-semibold text-white">
+          Quick Actions
+        </h2>
+
+        <div className="grid gap-6 lg:grid-cols-3">
+          {actions.map((action, index) => {
+            const Icon = action.icon;
+
+            return (
+              <motion.div
+                key={action.title}
+                initial={{
+                  opacity: 0,
+                  y: 20,
+                }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                }}
+                transition={{
+                  delay: 0.2 + index * 0.1,
+                }}
+              >
+                <Link
+                  href={action.href}
+                  className="
+                    group
+                    block
+                    rounded-3xl
+                    border
+                    border-[#B5892D]/10
+                    bg-white/[0.03]
+                    p-8
+                    transition-all
+                    duration-300
+                    hover:border-[#B5892D]/40
+                    hover:bg-[#B5892D]/5
+                  "
+                >
+                  <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#B5892D]/15">
+                    <Icon
+                      size={24}
+                      className="text-[#B5892D]"
+                    />
+                  </div>
+
+                  <h3 className="text-xl font-semibold text-white">
+                    {action.title}
+                  </h3>
+
+                  <p className="mt-3 text-white/50">
+                    {action.description}
+                  </p>
+
+                  <div className="mt-6 flex items-center gap-2 text-[#B5892D]">
+                    <span>Open</span>
+
+                    <ArrowRight
+                      size={16}
+                      className="transition-transform duration-300 group-hover:translate-x-1"
+                    />
+                  </div>
+                </Link>
+              </motion.div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* System Overview */}
+      <div>
+        <h2 className="mb-6 text-2xl font-semibold text-white">
+          Infrastructure Status
+        </h2>
+
+        <div className="grid gap-6 lg:grid-cols-3">
+          {systems.map((system) => {
+            const Icon = system.icon;
+
+            return (
+              <div
+                key={system.title}
+                className="
+                  rounded-3xl
+                  border
+                  border-[#B5892D]/10
+                  bg-white/[0.03]
+                  p-8
+                "
+              >
+                <div className="flex items-center gap-4">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#B5892D]/15">
+                    <Icon
+                      size={20}
+                      className="text-[#B5892D]"
+                    />
+                  </div>
+
+                  <div>
+                    <h3 className="font-medium text-white">
+                      {system.title}
+                    </h3>
+
+                    <p className="text-sm text-[#B5892D]">
+                      {system.status}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Footer Note */}
+      <div
+        className="
+          rounded-3xl
+          border
+          border-[#B5892D]/10
+          bg-gradient-to-r
+          from-[#B5892D]/10
+          to-transparent
+          p-8
+        "
+      >
+        <p className="text-xs uppercase tracking-[0.4em] text-[#B5892D]/70">
+          PAKHREEN
+        </p>
+
+        <h3 className="mt-3 text-2xl font-semibold text-white">
+          Platform Operational
+        </h3>
+
+        <p className="mt-3 max-w-2xl text-white/50">
+          All administrative systems are
+          functioning normally. Continue
+          managing content, careers and
+          platform configuration from the
+          control center.
+        </p>
+      </div>
+    </div>
+  );
+}
