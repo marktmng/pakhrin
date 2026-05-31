@@ -4,7 +4,33 @@ import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
+import { useEffect, useState } from "react";
+
 function Footer() {
+
+  const [settings, setSettings] =
+  useState<any>(null);
+
+  useEffect(() => {
+    async function loadSettings() {
+      try {
+        const response =
+          await fetch(
+            "/api/settings/public"
+          );
+
+        const data =
+          await response.json();
+
+        setSettings(data);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    loadSettings();
+  }, []);
+
   return (
     <footer className="relative w-full overflow-hidden bg-[#EFDAAD] text-[#0E120E]">
 
@@ -166,26 +192,31 @@ function Footer() {
               <div className="space-y-4">
 
                 {[
-                  {
-                    name: "LinkedIn",
-                    href: "https://linkedin.com/company/pakhreen",
-                  },
+                    {
+                      name: "LinkedIn",
+                      href: settings?.linkedin || "#",
+                    },
 
-                  {
-                    name: "Instagram",
-                    href: "https://www.instagram.com/pakhreen.it/",
-                  },
+                    {
+                      name: "Instagram",
+                      href: settings?.instagram || "#",
+                    },
 
-                  {
-                    name: "Facebook",
-                    href: "https://www.facebook.com/pakhreen.it/",
-                  },
+                    {
+                      name: "Facebook",
+                      href: settings?.facebook || "#",
+                    },
 
-                  {
-                    name: "YouTube",
-                    href: "https://www.youtube.com/@pakhreenit",
-                  },
-                ].map((item, i) => (
+                    {
+                      name: "YouTube",
+                      href: settings?.youtube || "#",
+                    },
+
+                    // {
+                    //   name: "TikTok",
+                    //   href: settings?.tiktok || "#",
+                    // },
+                  ].map((item, i) => (
                   <a
                     key={i}
                     href={item.href}
@@ -438,7 +469,7 @@ function Footer() {
         >
 
           <p className="text-[#0E120E]/60">
-            © 2026 Pakhreen. All rights reserved.
+            © Pakhreen. Crafted with innovation.
           </p>
 
           <p className="uppercase tracking-[0.25em] text-[#0E120E]/40">

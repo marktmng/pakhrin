@@ -16,3 +16,20 @@ model Blog {
   coverImage String?
   createdAt  DateTime @default(now())
 }
+
+model SiteSettings {
+  id          Int      @id @default(1)
+
+  companyName String   @default("Pakhreen")
+
+  email       String?
+  phone       String?
+
+  linkedin    String?
+  instagram   String?
+  facebook    String?
+  youtube     String?
+  tiktok      String?
+
+  updatedAt   DateTime @updatedAt
+}
