@@ -42,6 +42,28 @@ export async function DELETE(
 ) {
   const { id } = await params;
 
+  console.log("DELETE ID:", id);
+
+  const blog = await prisma.blog.findUnique({
+    where: {
+      id,
+    },
+  });
+
+  console.log("FOUND BLOG:", blog);
+
+  if (!blog) {
+    return NextResponse.json(
+      {
+        error: "Blog not found",
+        id,
+      },
+      {
+        status: 404,
+      }
+    );
+  }
+
   await prisma.blog.delete({
     where: {
       id,
