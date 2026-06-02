@@ -1,23 +1,19 @@
+export const dynamic = "force-dynamic"; // always current data
+
 import BlogCard from "@/components/BlogCard";
 import { prisma } from "@/lib/prisma";
 
 // BLOG PAGE
 export default async function Blog() {
+  const blogs = await prisma.blog.findMany({
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
 
-  const blogs =
-    await prisma.blog.findMany({
-      orderBy: {
-        createdAt: "desc",
-      },
-    });
+  const featuredBlog = blogs[0];
 
-  // FEATURED BLOG
-  const featuredBlog =
-    blogs[0];
-
-  // REMAINING BLOGS
-  const remainingBlogs =
-    blogs.slice(1);
+  const remainingBlogs = blogs.slice(1);
 
   return (
     <section className="bg-[#191814] text-[#b88a2f] min-h-screen px-6 md:px-20 py-24 overflow-hidden">

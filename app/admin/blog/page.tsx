@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic"; // always current data
+
 import { prisma } from "@/lib/prisma";
 import { Plus } from "lucide-react";
 import Link from "next/link";
