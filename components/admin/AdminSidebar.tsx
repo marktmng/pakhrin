@@ -22,7 +22,7 @@ const links = [
   },
   {
     title: "Blogs",
-    href: "/admin/blog/new",
+    href: "/admin/blog",
     icon: FileText,
   },
   {

@@ -1,7 +1,291 @@
-import React from 'react'
+"use client";
 
-export default function BlogEditor() {
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+
+import RichTextEditor from "@/components/RichTextEditor";
+
+import {
+  ImagePlus,
+  LoaderCircle,
+} from "lucide-react";
+
+type BlogEditorProps = {
+  blog?: {
+    id: string;
+    title: string;
+    excerpt: string;
+    content: string;
+    coverImage: string | null;
+  };
+};
+
+type FormData = {
+  title: string;
+  excerpt: string;
+  content: string;
+};
+
+export default function BlogEditor({
+  blog,
+}: BlogEditorProps) {
+  const router = useRouter();
+
+  const [form, setForm] =
+    useState<FormData>({
+      title: blog?.title ?? "",
+      excerpt: blog?.excerpt ?? "",
+      content: blog?.content ?? "",
+    });
+
+  const [coverImage, setCoverImage] =
+    useState<File | null>(null);
+
+  const [existingImage] =
+    useState(blog?.coverImage ?? "");
+
+  const [loading, setLoading] =
+    useState(false);
+
+  const previewImage = useMemo(() => {
+    if (coverImage) {
+      return URL.createObjectURL(
+        coverImage
+      );
+    }
+
+    return existingImage;
+  }, [coverImage, existingImage]);
+
+  const handleChange = (
+    e:
+      | React.ChangeEvent<HTMLInputElement>
+      | React.ChangeEvent<HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target;
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  async function handleSubmit(
+    e: React.FormEvent
+  ) {
+    e.preventDefault();
+
+    try {
+      setLoading(true);
+
+      let imageUrl =
+        existingImage || "";
+
+      if (coverImage) {
+        const formData =
+          new FormData();
+
+        formData.append(
+          "file",
+          coverImage
+        );
+
+        const uploadRes =
+          await fetch("/api/upload", {
+            method: "POST",
+            body: formData,
+          });
+
+        if (!uploadRes.ok) {
+          throw new Error(
+            "Image upload failed"
+          );
+        }
+
+        const uploadData =
+          await uploadRes.json();
+
+        imageUrl = uploadData.url;
+      }
+
+      const url = blog
+        ? `/api/blog/${blog.id}`
+        : "/api/blog";
+
+      const method = blog
+        ? "PUT"
+        : "POST";
+
+      const response =
+        await fetch(url, {
+          method,
+          headers: {
+            "Content-Type":
+              "application/json",
+          },
+          body: JSON.stringify({
+            title: form.title,
+            excerpt: form.excerpt,
+            content: form.content,
+            coverImage: imageUrl,
+          }),
+        });
+
+      if (!response.ok) {
+        throw new Error(
+          "Failed to save blog"
+        );
+      }
+
+      router.push("/admin/blog");
+      router.refresh();
+    } catch (error) {
+      console.error(error);
+
+      alert(
+        "Something went wrong"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
-    <div>BlogEditor</div>
-  )
+    <section className="min-h-screen bg-[#0d0d0b] text-white px-5 md:px-10 py-16">
+      <div className="max-w-7xl mx-auto">
+
+        <div className="mb-14">
+          <h1 className="text-4xl md:text-6xl font-bold">
+            {blog
+              ? "Edit Blog"
+              : "Create Blog"}
+          </h1>
+
+          <p className="text-white/60 mt-4">
+            {blog
+              ? "Update existing blog."
+              : "Create cinematic blogs for Pakhreen."}
+          </p>
+        </div>
+
+        <form
+          onSubmit={handleSubmit}
+          className="grid xl:grid-cols-[1fr_350px] gap-8"
+        >
+          <div className="space-y-8">
+
+            <div className="space-y-3">
+              <label className="text-sm uppercase tracking-[0.2em] text-white/50">
+                Title
+              </label>
+
+              <input
+                name="title"
+                value={form.title}
+                onChange={handleChange}
+                className="w-full bg-white/[0.03] border border-white/10 rounded-2xl px-5 py-4"
+                required
+              />
+            </div>
+
+            <div className="space-y-3">
+              <label className="text-sm uppercase tracking-[0.2em] text-white/50">
+                Excerpt
+              </label>
+
+              <textarea
+                name="excerpt"
+                value={form.excerpt}
+                onChange={handleChange}
+                rows={5}
+                className="w-full resize-none bg-white/[0.03] border border-white/10 rounded-2xl px-5 py-4"
+                required
+              />
+            </div>
+
+            <div className="space-y-4">
+              <h2 className="text-2xl font-semibold">
+                Blog Content
+              </h2>
+
+              <RichTextEditor
+                value={form.content}
+                onChange={(value) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    content: value,
+                  }))
+                }
+              />
+            </div>
+          </div>
+
+          <div className="space-y-6">
+
+            <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
+
+              <div className="flex items-center gap-3 mb-5">
+                <ImagePlus />
+                <h3 className="font-semibold">
+                  Cover Image
+                </h3>
+              </div>
+
+              <label className="relative flex items-center justify-center border-2 border-dashed border-white/10 rounded-3xl overflow-hidden min-h-[280px] cursor-pointer">
+
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) =>
+                    setCoverImage(
+                      e.target.files?.[0] ??
+                        null
+                    )
+                  }
+                />
+
+                {previewImage ? (
+                  <img
+                    src={previewImage}
+                    alt="Preview"
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="text-center px-6">
+                    <ImagePlus
+                      size={42}
+                      className="mx-auto mb-4"
+                    />
+                    <p>
+                      Upload cover image
+                    </p>
+                  </div>
+                )}
+              </label>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full h-[60px] rounded-2xl bg-[#b88a2f] text-black font-semibold flex items-center justify-center gap-3"
+            >
+              {loading ? (
+                <>
+                  <LoaderCircle className="animate-spin" />
+                  Saving...
+                </>
+              ) : blog ? (
+                "Update Blog"
+              ) : (
+                "Publish Blog"
+              )}
+            </button>
+
+          </div>
+        </form>
+
+      </div>
+    </section>
+  );
 }
