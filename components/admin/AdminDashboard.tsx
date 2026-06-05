@@ -2,40 +2,49 @@
 
 import { motion } from "framer-motion";
 import {
-    ArrowRight,
-    Briefcase,
-    Cloud,
-    Database,
-    FileText,
-    Globe,
-    Settings,
-    ShieldCheck,
+  ArrowRight,
+  Briefcase,
+  Cloud,
+  Database,
+  FileText,
+  Globe,
+  Settings,
+  ShieldCheck,
 } from "lucide-react";
 import Link from "next/link";
 
 export default function AdminDashboard() {
   const stats = [
-    {
-      title: "Blog Management",
-      value: "Ready",
-      icon: FileText,
-    },
-    {
-      title: "Career Management",
-      value: "Ready",
-      icon: Briefcase,
-    },
-    {
-      title: "Site Settings",
-      value: "Configured",
-      icon: Settings,
-    },
-    {
-      title: "System Status",
-      value: "Operational",
-      icon: ShieldCheck,
-    },
-  ];
+            {
+              title: "Blog Management",
+              value: "Ready",
+              icon: FileText,
+              href: "/admin/blog",
+            },
+            {
+              title: "Career Management",
+              value: "Ready",
+              icon: Briefcase,
+              href: "/admin/careers",
+            },
+            {
+              title: "Applications",
+              value: "Manage",
+              icon: Briefcase,
+              href: "/admin/applications",
+            },
+            {
+              title: "Site Settings",
+              value: "Configured",
+              icon: Settings,
+              href: "/admin/settings",
+            },
+            {
+              title: "System Status",
+              value: "Operational",
+              icon: ShieldCheck,
+            },
+          ];
 
   const actions = [
     {
@@ -104,61 +113,98 @@ export default function AdminDashboard() {
 
       {/* Stats */}
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-        {stats.map((item, index) => {
-          const Icon = item.icon;
+          {stats.map((item, index) => {
+            const Icon = item.icon;
 
-          return (
-            <motion.div
-              key={item.title}
-              initial={{
-                opacity: 0,
-                y: 25,
-              }}
-              animate={{
-                opacity: 1,
-                y: 0,
-              }}
-              transition={{
-                delay: index * 0.1,
-              }}
-              className="
-                group
-                relative
-                overflow-hidden
-                rounded-3xl
-                border
-                border-[#B5892D]/10
-                bg-gradient-to-br
-                from-[#B5892D]/10
-                to-transparent
-                p-6
-                backdrop-blur-xl
-              "
-            >
-              <div className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100">
-                <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#B5892D]/20 blur-3xl" />
-              </div>
-
-              <div className="relative">
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#B5892D]/15">
-                  <Icon
-                    size={22}
-                    className="text-[#B5892D]"
-                  />
+            const Card = (
+              <motion.div
+                initial={{
+                  opacity: 0,
+                  y: 25,
+                }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                }}
+                transition={{
+                  delay: index * 0.1,
+                }}
+                className="
+                  group
+                  relative
+                  overflow-hidden
+                  rounded-3xl
+                  border
+                  border-[#B5892D]/10
+                  bg-gradient-to-br
+                  from-[#B5892D]/10
+                  to-transparent
+                  p-6
+                  backdrop-blur-xl
+                  transition-all
+                  duration-300
+                  hover:border-[#B5892D]/40
+                  hover:-translate-y-1
+                "
+              >
+                <div className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100">
+                  <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#B5892D]/20 blur-3xl" />
                 </div>
 
-                <p className="text-sm text-white/50">
-                  {item.title}
-                </p>
+                <div className="relative">
+                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#B5892D]/15">
+                    <Icon
+                      size={22}
+                      className="text-[#B5892D]"
+                    />
+                  </div>
 
-                <h3 className="mt-2 text-2xl font-semibold text-white">
-                  {item.value}
-                </h3>
+                  <p className="text-sm text-white/50">
+                    {item.title}
+                  </p>
+
+                  <h3 className="mt-2 text-2xl font-semibold text-white">
+                    {item.value}
+                  </h3>
+
+                  {item.href && (
+                    <div className="mt-4 flex items-center gap-2 text-[#B5892D]">
+                      <span className="text-sm">
+                        Open Manager
+                      </span>
+
+                      <ArrowRight
+                        size={14}
+                        className="
+                          transition-transform
+                          duration-300
+                          group-hover:translate-x-1
+                        "
+                      />
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            );
+
+            if (item.href) {
+              return (
+                <Link
+                  key={item.title}
+                  href={item.href}
+                >
+                  {Card}
+                </Link>
+              );
+            }
+
+            return (
+              <div key={item.title}>
+                {Card}
               </div>
-            </motion.div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
 
       {/* Quick Actions */}
       <div>
