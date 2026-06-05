@@ -27,9 +27,16 @@ const links = [
   },
   {
     title: "Careers",
-    href: "/admin/careers/new",
+    href: "/admin/careers",
     icon: Briefcase,
   },
+  {
+      title: "View Applications",
+      description:
+        "Review candidate applications and resumes.",
+      href: "/admin/applications",
+      icon: Briefcase,
+    },
   {
     title: "Settings",
     href: "/admin/settings",

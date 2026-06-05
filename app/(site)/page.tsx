@@ -218,7 +218,7 @@ export default function Home() {
           {/* VIDEO */}
           <video
             ref={videoRef}
-            src="https://pub-eab1a46333574948b55182f6d86cdd87.r2.dev/pakhreen-video.mp4"
+            src="https://pub-eab1a46333574948b55182f6d86cdd87.r2.dev/hero-video/pakhreen-video.mp4"
             autoPlay
             muted
             loop

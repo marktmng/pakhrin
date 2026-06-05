@@ -1,7 +1,7 @@
 import { r2 } from "@/lib/r2";
 
 import {
-    PutObjectCommand,
+  PutObjectCommand,
 } from "@aws-sdk/client-s3";
 
 import { NextResponse } from "next/server";
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
 
     const buffer = Buffer.from(bytes);
 
-    const fileName = `${Date.now()}-${file.name}`;
+    const fileName = `blogs/${Date.now()}-${file.name}`;
 
     await r2.send(
       new PutObjectCommand({
