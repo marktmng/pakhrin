@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
+import { UserButton } from "@clerk/nextjs";
 import { usePathname } from "next/navigation";
 
 function getPageTitle(pathname: string) {
@@ -36,7 +37,6 @@ export default function AdminHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#191814]/80 backdrop-blur-3xl">
-      {/* GOLD GLOW */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(181,137,45,0.08),transparent_35%)]" />
 
       <div className="relative flex h-24 items-center justify-between px-6 md:px-10">
@@ -78,6 +78,7 @@ export default function AdminHeader() {
           }}
           className="hidden items-center gap-4 md:flex"
         >
+          {/* SYSTEM STATUS */}
           <div className="rounded-2xl border border-white/[0.06] bg-white/[0.03] px-5 py-3 backdrop-blur-xl">
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#B5892D]/10">
@@ -99,6 +100,7 @@ export default function AdminHeader() {
             </div>
           </div>
 
+          {/* DATE */}
           <div className="rounded-2xl border border-white/[0.06] bg-white/[0.03] px-5 py-3 backdrop-blur-xl">
             <p className="text-xs text-white/40">
               Today
@@ -107,6 +109,29 @@ export default function AdminHeader() {
             <p className="text-sm font-medium text-white">
               {currentDate}
             </p>
+          </div>
+
+          {/* ACCOUNT */}
+          <div className="rounded-2xl border border-white/[0.06] bg-white/[0.03] px-5 py-3 backdrop-blur-xl">
+            <div className="flex items-center gap-4">
+              <UserButton
+                appearance={{
+                  elements: {
+                    avatarBox: "h-11 w-11",
+                  },
+                }}
+              />
+
+              <div>
+                <p className="text-xs text-white/40">
+                  Account
+                </p>
+
+                <p className="text-sm font-medium text-white">
+                  Administrator
+                </p>
+              </div>
+            </div>
           </div>
         </motion.div>
       </div>

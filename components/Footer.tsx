@@ -15,16 +15,24 @@ function Footer() {
     async function loadSettings() {
       try {
         const response =
-          await fetch(
-            "/api/settings/public"
-          );
+    await fetch(
+      "/api/settings/public"
+      );
 
-        const data =
-          await response.json();
+        if (!response.ok) {
+          console.error(
+            `Settings API failed: ${response.status}`
+            );
 
-        setSettings(data);
-      } catch (error) {
-        console.error(error);
+              return;
+            }
+
+            const data =
+              await response.json();
+
+              setSettings(data);
+            } catch (error) {
+            console.error(error);
       }
     }
 

@@ -1,5 +1,7 @@
+import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+
 import "./globals.css";
 
 import CustomCursor from "@/components/ui/CustomCursor";
@@ -11,9 +13,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Pakhrin",
+  title: "Pakhreen",
   description:
-    "Software development company specializing in web and mobile applications.",
+    "Software engineering company specializing in web and mobile applications.",
 };
 
 export default function RootLayout({
@@ -22,18 +24,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="en"
-      data-scroll-behavior="smooth"
-      className={`${inter.variable} h-full antialiased`}
-      suppressHydrationWarning
-    >
-      <body className="min-h-screen font-sans">
-        <CustomCursor />
-        <SplashCursor />
+    <ClerkProvider>
+      <html
+        lang="en"
+        data-scroll-behavior="smooth"
+        className={`${inter.variable} h-full antialiased`}
+        suppressHydrationWarning
+      >
+        <body className="min-h-screen font-sans">
+          <CustomCursor />
+          <SplashCursor />
 
-        {children}
-      </body>
-    </html>
+          {children}
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }
