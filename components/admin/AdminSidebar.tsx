@@ -8,6 +8,7 @@ import {
   FileText,
   LayoutDashboard,
   Settings,
+  Users,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -19,6 +20,11 @@ const links = [
     title: "Dashboard",
     href: "/admin",
     icon: LayoutDashboard,
+  },
+    {
+    title: "Users",
+    href: "/admin/users",
+    icon: Users,
   },
   {
     title: "Blogs",
