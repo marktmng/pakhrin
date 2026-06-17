@@ -48,6 +48,7 @@ export default function Navbar() {
     { href: "/why-pakhreen", label: "Why pakhreen" },
     { href: "/blog", label: "Blog" },
     { href: "/get-started", label: "Get started" },
+    { href: "/pricing", label: "Pricing" },
   ];
 
   return (
