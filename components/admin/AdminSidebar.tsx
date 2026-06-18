@@ -7,6 +7,7 @@ import {
   ChevronRight,
   FileText,
   LayoutDashboard,
+  Receipt,
   Settings,
   Users,
 } from "lucide-react";
@@ -21,7 +22,7 @@ const links = [
     href: "/admin",
     icon: LayoutDashboard,
   },
-    {
+  {
     title: "Users",
     href: "/admin/users",
     icon: Users,
@@ -37,12 +38,17 @@ const links = [
     icon: Briefcase,
   },
   {
-      title: "View Applications",
-      description:
-        "Review candidate applications and resumes.",
-      href: "/admin/applications",
-      icon: Briefcase,
-    },
+    title: "View Applications",
+    description:
+      "Review candidate applications and resumes.",
+    href: "/admin/applications",
+    icon: Briefcase,
+  },
+  {
+    title: "Invoices",
+    href: "/admin/invoices",
+    icon: Receipt,
+  },
   {
     title: "Settings",
     href: "/admin/settings",

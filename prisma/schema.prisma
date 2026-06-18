@@ -18,64 +18,63 @@ model Blog {
 }
 
 model SiteSettings {
-  id          Int      @id @default(1)
+  id Int @id @default(1)
 
-  companyName String   @default("Pakhreen")
+  companyName String @default("Pakhreen")
 
-  email       String?
-  phone       String?
+  email String?
+  phone String?
 
-  linkedin    String?
-  instagram   String?
-  facebook    String?
-  youtube     String?
-  tiktok      String?
+  linkedin  String?
+  instagram String?
+  facebook  String?
+  youtube   String?
+  tiktok    String?
 
-  updatedAt   DateTime @updatedAt
+  updatedAt DateTime @updatedAt
 }
 
-
 model Career {
-  id            String   @id @default(cuid())
+  id String @id @default(cuid())
 
-  position      String
-  location      String
-  companyType   String
-  jobType       String
+  position    String
+  location    String
+  companyType String
+  jobType     String
 
-  salary        String?
+  salary String?
 
-  description   String
+  description String
 
-  isActive      Boolean  @default(true)
+  isActive Boolean @default(true)
 
-  postedAt      DateTime @default(now())
-  expiresAt     DateTime
+  postedAt  DateTime @default(now())
+  expiresAt DateTime
 
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  applications  JobApplication[]
+  applications JobApplication[]
 }
 
 model JobApplication {
-  id           String   @id @default(cuid())
+  id String @id @default(cuid())
 
-  careerId     String
+  careerId String
 
-  fullName     String
-  email        String
-  phone        String?
+  fullName String
+  email    String
+  phone    String?
 
-  coverLetter  String?
+  coverLetter String?
 
-  resumeKey    String
+  resumeKey String
 
-  status       String   @default("New")
+  status String @default("New")
 
-  createdAt    DateTime @default(now())
+  createdAt DateTime @default(now())
 
-  career       Career   @relation(fields: [careerId], references: [id], onDelete: Cascade)
+  career Career @relation(fields: [careerId], references: [id], onDelete: Cascade)
 
   @@index([careerId])
 }
@@ -86,16 +85,77 @@ enum Role {
   USER
 }
 
+enum InvoiceStatus {
+  DRAFT
+  PENDING
+  PARTIAL
+  PAID
+  CANCELLED
+}
+
+enum PaymentType {
+  DEPOSIT
+  FINAL
+  FULL
+}
+
 model User {
-  id        String   @id @default(cuid())
+  id String @id @default(cuid())
 
-  clerkId   String   @unique
+  clerkId String @unique
 
-  email     String   @unique
-  name      String?
+  email String  @unique
+  name  String?
 
-  role      Role     @default(USER)
+  role Role @default(USER)
+
+  invoices Invoice[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model Invoice {
+  id String @id @default(cuid())
+
+  invoiceNumber String @unique
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  projectName String
+  serviceType String
+
+  totalAmount Int
+
+  paidAmount      Int @default(0)
+  remainingAmount Int
+
+  status InvoiceStatus @default(PENDING)
+
+  dueDate DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  payments Payment[]
+
+  @@index([userId])
+}
+
+model Payment {
+  id String @id @default(cuid())
+
+  invoiceId String
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  stripeSessionId String? @unique
+
+  amount Int
+
+  paymentType PaymentType
+
+  createdAt DateTime @default(now())
+
+  @@index([invoiceId])
 }
