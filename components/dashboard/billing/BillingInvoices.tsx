@@ -176,7 +176,8 @@ export default function BillingInvoices() {
                     </div>
                   </div>
 
-                  <div>
+                {/* status */}
+                  <div className="flex flex-col items-end gap-3">
                     <span
                       className="
                         rounded-full
@@ -190,6 +191,71 @@ export default function BillingInvoices() {
                     >
                       {invoice.status}
                     </span>
+
+                    {invoice.status === "PENDING" && (
+                      <div className="flex gap-2">
+                        <button
+                          className="
+                            rounded-full
+                            border
+                            border-[#B5892D]/30
+                            px-4
+                            py-2
+                            text-xs
+                            text-[#B5892D]
+                          "
+                        >
+                          Pay 50% Deposit
+                        </button>
+
+                        <button
+                          className="
+                            rounded-full
+                            bg-[#B5892D]
+                            px-4
+                            py-2
+                            text-xs
+                            font-medium
+                            text-[#191814]
+                          "
+                        >
+                          Pay Full
+                        </button>
+                      </div>
+                    )}
+
+                    {invoice.status === "PARTIAL" && (
+                      <button
+                        className="
+                          rounded-full
+                          bg-[#B5892D]
+                          px-4
+                          py-2
+                          text-xs
+                          font-medium
+                          text-[#191814]
+                        "
+                      >
+                        Pay Remaining
+                      </button>
+                    )}
+
+                    {invoice.status === "PAID" && (
+                      <span
+                        className="
+                          rounded-full
+                          border
+                          border-green-500/30
+                          bg-green-500/10
+                          px-4
+                          py-2
+                          text-xs
+                          text-green-400
+                        "
+                      >
+                        Fully Paid
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
