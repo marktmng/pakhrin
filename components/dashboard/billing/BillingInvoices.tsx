@@ -44,6 +44,44 @@ export default function BillingInvoices() {
     fetchInvoices();
   }, []);
 
+  const handlePayment = async (
+    invoiceId: string,
+    paymentType:
+      | "DEPOSIT"
+      | "FULL"
+      | "FINAL"
+  ) => {
+    try {
+      const response =
+        await fetch(
+          "/api/stripe/invoice-checkout",
+          {
+            method: "POST",
+
+            headers: {
+              "Content-Type":
+                "application/json",
+            },
+
+            body: JSON.stringify({
+              invoiceId,
+              paymentType,
+            }),
+          }
+        );
+
+      const data =
+        await response.json();
+
+      if (data.url) {
+        window.location.href =
+          data.url;
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   return (
     <div
       className="
@@ -120,7 +158,7 @@ export default function BillingInvoices() {
                   p-6
                 "
               >
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                   <div>
                     <p className="text-sm text-[#B5892D]">
                       {
@@ -176,7 +214,6 @@ export default function BillingInvoices() {
                     </div>
                   </div>
 
-                {/* status */}
                   <div className="flex flex-col items-end gap-3">
                     <span
                       className="
@@ -192,9 +229,16 @@ export default function BillingInvoices() {
                       {invoice.status}
                     </span>
 
-                    {invoice.status === "PENDING" && (
+                    {invoice.status ===
+                      "PENDING" && (
                       <div className="flex gap-2">
                         <button
+                          onClick={() =>
+                            handlePayment(
+                              invoice.id,
+                              "DEPOSIT"
+                            )
+                          }
                           className="
                             rounded-full
                             border
@@ -209,6 +253,12 @@ export default function BillingInvoices() {
                         </button>
 
                         <button
+                          onClick={() =>
+                            handlePayment(
+                              invoice.id,
+                              "FULL"
+                            )
+                          }
                           className="
                             rounded-full
                             bg-[#B5892D]
@@ -224,8 +274,15 @@ export default function BillingInvoices() {
                       </div>
                     )}
 
-                    {invoice.status === "PARTIAL" && (
+                    {invoice.status ===
+                      "PARTIAL" && (
                       <button
+                        onClick={() =>
+                          handlePayment(
+                            invoice.id,
+                            "FINAL"
+                          )
+                        }
                         className="
                           rounded-full
                           bg-[#B5892D]
@@ -240,7 +297,8 @@ export default function BillingInvoices() {
                       </button>
                     )}
 
-                    {invoice.status === "PAID" && (
+                    {invoice.status ===
+                      "PAID" && (
                       <span
                         className="
                           rounded-full
