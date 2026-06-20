@@ -229,6 +229,25 @@ export default function BillingInvoices() {
                       {invoice.status}
                     </span>
 
+                    <a
+                      href={`/api/invoices/${invoice.id}/pdf`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="
+                        rounded-full
+                        border
+                        border-white/10
+                        px-4
+                        py-2
+                        text-xs
+                        text-white
+                        transition
+                        hover:bg-white/5
+                      "
+                    >
+                      Download PDF
+                    </a>
+
                     {invoice.status ===
                       "PENDING" && (
                       <div className="flex gap-2">

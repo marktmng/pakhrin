@@ -1,10 +1,47 @@
+"use client";
+
 import {
-    CreditCard,
-    FileText,
-    Receipt,
+  CreditCard,
+  FileText,
+  Receipt,
 } from "lucide-react";
+import { useEffect, useState } from "react";
+
+type Overview = {
+  totalInvoices: number;
+  totalPaid: number;
+  totalOutstanding: number;
+};
 
 export default function BillingOverview() {
+  const [overview, setOverview] =
+    useState<Overview>({
+      totalInvoices: 0,
+      totalPaid: 0,
+      totalOutstanding: 0,
+    });
+
+  useEffect(() => {
+    const loadOverview =
+      async () => {
+        try {
+          const response =
+            await fetch(
+              "/api/dashboard/billing-overview"
+            );
+
+          const data =
+            await response.json();
+
+          setOverview(data);
+        } catch (error) {
+          console.error(error);
+        }
+      };
+
+    loadOverview();
+  }, []);
+
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <div
@@ -24,17 +61,17 @@ export default function BillingOverview() {
         </div>
 
         <h2 className="mt-5 text-xl font-semibold text-white">
-          Active Billing
+          Outstanding Balance
         </h2>
 
-        <p className="mt-3 text-white/50">
-          Manage deposits and remaining
-          project balances.
+        <p className="mt-4 text-4xl font-semibold text-[#B5892D]">
+          NZ$
+          {overview.totalOutstanding.toLocaleString()}
         </p>
 
-        <p className="mt-6 text-sm text-white/30">
-          Secure payments powered by
-          Stripe.
+        <p className="mt-4 text-white/50">
+          Remaining balance across all
+          active invoices.
         </p>
       </div>
 
@@ -55,17 +92,17 @@ export default function BillingOverview() {
         </div>
 
         <h2 className="mt-5 text-xl font-semibold text-white">
-          Payments
+          Total Paid
         </h2>
 
-        <p className="mt-3 text-white/50">
-          View payment activity and
-          completed transactions.
+        <p className="mt-4 text-4xl font-semibold text-[#B5892D]">
+          NZ$
+          {overview.totalPaid.toLocaleString()}
         </p>
 
-        <p className="mt-6 text-sm text-white/30">
-          Deposit and final project
-          payments are tracked here.
+        <p className="mt-4 text-white/50">
+          Successful payments recorded
+          across your projects.
         </p>
       </div>
 
@@ -86,17 +123,16 @@ export default function BillingOverview() {
         </div>
 
         <h2 className="mt-5 text-xl font-semibold text-white">
-          Invoices
+          Total Invoices
         </h2>
 
-        <p className="mt-3 text-white/50">
-          Access project invoices and
-          downloadable receipts.
+        <p className="mt-4 text-4xl font-semibold text-[#B5892D]">
+          {overview.totalInvoices}
         </p>
 
-        <p className="mt-6 text-sm text-white/30">
-          All billing documents are
-          stored securely.
+        <p className="mt-4 text-white/50">
+          Project invoices currently
+          assigned to your account.
         </p>
       </div>
     </div>
