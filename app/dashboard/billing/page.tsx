@@ -1,7 +1,7 @@
 import BillingHero from "@/components/dashboard/billing/BillingHero";
 import BillingInvoices from "@/components/dashboard/billing/BillingInvoices";
 import BillingOverview from "@/components/dashboard/billing/BillingOverview";
-import BillingPaymentCard from "@/components/dashboard/billing/BillingPaymentCard";
+import ProjectCostCalculator from "@/components/dashboard/billing/ProjectCostCalculator";
 
 export default function BillingPage() {
   return (
@@ -10,7 +10,7 @@ export default function BillingPage() {
 
       <BillingOverview />
 
-      <BillingPaymentCard />
+      <ProjectCostCalculator  />
 
       <BillingInvoices />
     </div>

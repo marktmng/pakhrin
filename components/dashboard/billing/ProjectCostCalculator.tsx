@@ -1,6 +1,6 @@
 "use client";
 
-import { CreditCard } from "lucide-react";
+import { Calculator } from "lucide-react";
 import { useState } from "react";
 
 const pricing = {
@@ -11,7 +11,7 @@ const pricing = {
   custom: 0,
 };
 
-export default function BillingPaymentCard() {
+export default function ProjectCostCalculator() {
   const [service, setService] =
     useState("software");
 
@@ -50,47 +50,10 @@ export default function BillingPaymentCard() {
         return "Web & Digital Design";
 
       case "custom":
-        return "Custom Project Invoice";
+        return "Custom Project";
 
       default:
         return "";
-    }
-  };
-
-  const handlePayment = async () => {
-    if (service === "custom") {
-      alert(
-        "Custom project invoices will be available once invoice management is implemented."
-      );
-
-      return;
-    }
-
-    const response = await fetch(
-      "/api/stripe/checkout",
-      {
-        method: "POST",
-
-        headers: {
-          "Content-Type":
-            "application/json",
-        },
-
-        body: JSON.stringify({
-          service: getServiceName(),
-
-          paymentType,
-
-          amount: getAmount(),
-        }),
-      }
-    );
-
-    const data =
-      await response.json();
-
-    if (data.url) {
-      window.location.href = data.url;
     }
   };
 
@@ -111,21 +74,43 @@ export default function BillingPaymentCard() {
     >
       <div className="absolute -left-10 top-0 h-40 w-40 rounded-full bg-[#B5892D]/20 blur-3xl" />
 
-      <div className="relative">
-        <h2 className="text-3xl font-semibold text-white">
-          Project Payment
-        </h2>
+      <div className="absolute right-0 top-0 h-56 w-56 rounded-full bg-[#B5892D]/10 blur-3xl" />
 
-        <p className="mt-3 text-white/50">
-          Pay your project deposit,
-          full amount or remaining
-          balance securely with Stripe.
-        </p>
+      <div className="relative">
+        <div className="flex items-center gap-4">
+          <div
+            className="
+              flex
+              h-14
+              w-14
+              items-center
+              justify-center
+              rounded-2xl
+              bg-[#B5892D]/15
+            "
+          >
+            <Calculator
+              size={24}
+              className="text-[#B5892D]"
+            />
+          </div>
+
+          <div>
+            <h2 className="text-3xl font-semibold text-white">
+              Project Cost Calculator
+            </h2>
+
+            <p className="mt-1 text-white/50">
+              Estimate project costs and
+              expected deposit requirements.
+            </p>
+          </div>
+        </div>
 
         <div className="mt-8 grid gap-6 lg:grid-cols-2">
           <div>
             <label className="mb-2 block text-sm text-white/60">
-              Service
+              Service Type
             </label>
 
             <select
@@ -162,14 +147,14 @@ export default function BillingPaymentCard() {
               </option>
 
               <option value="custom">
-                Custom Project Invoice
+                Custom Project
               </option>
             </select>
           </div>
 
           <div>
             <label className="mb-2 block text-sm text-white/60">
-              Payment Type
+              Payment Scenario
             </label>
 
             <select
@@ -194,11 +179,11 @@ export default function BillingPaymentCard() {
               "
             >
               <option value="deposit">
-                50% Deposit
+                50% Deposit Estimate
               </option>
 
               <option value="full">
-                100% Full Payment
+                Full Project Cost
               </option>
             </select>
           </div>
@@ -207,61 +192,54 @@ export default function BillingPaymentCard() {
         <div
           className="
             mt-8
-            rounded-2xl
+            rounded-3xl
             border
             border-white/10
-            bg-white/[0.03]
-            p-6
+            bg-black/20
+            p-8
           "
         >
           <p className="text-sm uppercase tracking-[0.25em] text-white/40">
-            Amount Due
+            Estimated Cost
           </p>
 
-          <h3 className="mt-3 text-5xl font-semibold text-[#B5892D]">
+          <h3 className="mt-4 text-5xl font-semibold text-[#B5892D]">
             {service === "custom"
-              ? "Invoice Required"
+              ? "Quote Required"
               : `NZ$${getAmount().toLocaleString()}`}
           </h3>
 
-          <p className="mt-4 text-white/40">
+          <p className="mt-4 text-white/50">
             {service === "custom"
-              ? "Custom projects require an invoice created by the Pakhreen team."
+              ? "Custom projects require consultation and a tailored invoice from the Pakhreen team."
               : `${getServiceName()} • ${
                   paymentType ===
                   "deposit"
-                    ? "50% Deposit"
-                    : "Full Payment"
+                    ? "Estimated 50% Deposit"
+                    : "Estimated Full Project Cost"
                 }`}
           </p>
         </div>
 
-        <button
-          onClick={handlePayment}
-          disabled={service === "custom"}
+        <div
           className="
-            mt-8
-            inline-flex
-            items-center
-            gap-3
-            rounded-full
-            bg-[#B5892D]
-            px-8
-            py-4
-            font-medium
-            text-[#191814]
-            transition-all
-            hover:scale-105
-            disabled:cursor-not-allowed
-            disabled:opacity-50
+            mt-6
+            rounded-2xl
+            border
+            border-[#B5892D]/20
+            bg-[#B5892D]/5
+            p-5
           "
         >
-          <CreditCard size={18} />
-
-          {service === "custom"
-            ? "Invoice Required"
-            : "Pay With Stripe"}
-        </button>
+          <p className="text-sm text-white/60">
+            These figures are estimates
+            only. Final pricing may vary
+            based on project scope,
+            integrations, complexity,
+            hosting requirements and
+            ongoing support needs.
+          </p>
+        </div>
       </div>
     </div>
   );
