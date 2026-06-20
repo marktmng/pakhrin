@@ -243,6 +243,38 @@ export default function Navbar() {
             })}
           </div>
         </div>
+        <div className="hidden lg:flex items-center gap-3 ml-10">
+  <Link
+    href="/sign-in"
+    className="
+      rounded-full
+      border
+      border-white/10
+      px-5
+      py-2.5
+      text-sm
+      text-white
+      hover:border-[#D4A63F]
+    "
+  >
+    Sign In
+  </Link>
+
+  <Link
+    href="/sign-up"
+    className="
+      rounded-full
+      bg-[#D4A63F]
+      px-5
+      py-2.5
+      text-sm
+      font-medium
+      text-[#191814]
+    "
+  >
+    Sign Up
+  </Link>
+</div>
 
         {/* =========================
             Mobile Nav

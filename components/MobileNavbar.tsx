@@ -153,41 +153,95 @@ export default function MobileNavbar({ links }: Props) {
           >
 
             {/* Menu Container */}
-            <div className="flex flex-col items-center py-10 gap-8">
+                <div className="flex flex-col items-center py-10 gap-8">
 
-              {links.map((link, index) => {
-                const isActive =
-                  pathname === link.href;
+                  {links.map((link, index) => {
+                    const isActive =
+                      pathname === link.href;
 
-                return (
-                  <motion.div
-                    key={link.href}
-                    initial={{
-                      opacity: 0,
-                      y: 15,
-                    }}
-                    animate={{
-                      opacity: 1,
-                      y: 0,
-                    }}
-                    transition={{
-                      delay: index * 0.08,
-                      duration: 0.35,
-                    }}
-                  >
-                    <MobileNavItem
-                      link={link}
-                      isActive={isActive}
-                      lightSection={lightSection}
+                    return (
+                      <motion.div
+                        key={link.href}
+                        initial={{
+                          opacity: 0,
+                          y: 15,
+                        }}
+                        animate={{
+                          opacity: 1,
+                          y: 0,
+                        }}
+                        transition={{
+                          delay: index * 0.08,
+                          duration: 0.35,
+                        }}
+                      >
+                        <MobileNavItem
+                          link={link}
+                          isActive={isActive}
+                          lightSection={lightSection}
+                          onClick={() =>
+                            setIsOpen(false)
+                          }
+                        />
+                      </motion.div>
+                    );
+                  })}
+
+                  {/* Authentication Buttons */}
+
+                  <div className="mt-4 flex w-full flex-col gap-4 px-8">
+
+                    <Link
+                      href="/sign-in"
                       onClick={() =>
                         setIsOpen(false)
                       }
-                    />
-                  </motion.div>
-                );
-              })}
+                      className="
+                        flex
+                        items-center
+                        justify-center
+                        rounded-full
+                        border
+                        border-white/10
+                        py-4
+                        text-base
+                        font-medium
+                        text-white
+                        transition-all
+                        duration-300
+                        hover:bg-white/5
+                      "
+                    >
+                      Sign In
+                    </Link>
 
-            </div>
+                    <Link
+                      href="/sign-up"
+                      onClick={() =>
+                        setIsOpen(false)
+                      }
+                      className="
+                        flex
+                        items-center
+                        justify-center
+                        rounded-full
+                        bg-[#D4A63F]
+                        py-4
+                        text-base
+                        font-medium
+                        text-[#191814]
+                        transition-all
+                        duration-300
+                        hover:scale-[1.02]
+                      "
+                    >
+                      Sign Up
+                    </Link>
+
+                  </div>
+
+                </div>
+
 
           </motion.div>
         )}
@@ -239,10 +293,8 @@ function MobileNavItem({
           transition-colors duration-300
           ${
             isActive
-              ? "text-[#D4A63F]"
-              : lightSection
-              ? "text-[#191814]"
-              : "text-white"
+  ? "text-[#D4A63F]"
+  : "text-white"
           }
         `}
       >
