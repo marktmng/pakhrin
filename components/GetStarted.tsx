@@ -13,34 +13,77 @@ type FormData = {
 };
 
 export default function GetStarted() {
-  const [form, setForm] = useState<FormData>({
-    firstName: "",
-    lastName: "",
-    phone: "",
-    email: "",
-    description: "",
-  });
+const [form, setForm] =
+            useState<FormData>({
+              firstName: "",
+              lastName: "",
+              phone: "",
+              email: "",
+              description: "",
+            });
 
-  const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement
-    >
-  ) => {
-    const { name, value } = e.target;
+          const [loading, setLoading] =
+            useState(false);
 
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
+          const [success, setSuccess] =
+            useState(false);
 
-  const handleSubmit = (
-    e: React.FormEvent
-  ) => {
-    e.preventDefault();
+        const handleChange = (
+          e: React.ChangeEvent<
+            HTMLInputElement | HTMLTextAreaElement
+          >
+        ) => {
+          const { name, value } = e.target;
 
-    console.log(form);
-  };
+          setForm((prev) => ({
+            ...prev,
+            [name]: value,
+          }));
+        };
+
+        const handleSubmit = async (
+        e: React.FormEvent
+      ) => {
+        e.preventDefault();
+
+        try {
+          setLoading(true);
+
+          const response =
+            await fetch("/api/contact", {
+              method: "POST",
+
+              headers: {
+                "Content-Type":
+                  "application/json",
+              },
+
+              body: JSON.stringify(form),
+            });
+
+          if (!response.ok) {
+            throw new Error();
+          }
+
+          setSuccess(true);
+
+          setForm({
+            firstName: "",
+            lastName: "",
+            phone: "",
+            email: "",
+            description: "",
+          });
+        } catch (error) {
+          console.error(error);
+
+          alert(
+            "Unable to submit inquiry."
+          );
+        } finally {
+          setLoading(false);
+        }
+      };
 
   return (
     <section className="relative overflow-hidden bg-[#b88a2f] px-6 py-24 text-[#191814] md:px-10 lg:px-20 lg:py-32">
@@ -275,8 +318,26 @@ export default function GetStarted() {
                     />
 
                     <span className="relative z-10">
-                      Start Your Project
+                      {loading
+                        ? "Submitting..."
+                        : "Start Your Project"}
                     </span>
+                    {success && (
+                      <div
+                        className="
+                          rounded-2xl
+                          border
+                          border-green-600/20
+                          bg-green-600/10
+                          p-4
+                          text-sm
+                          text-green-800
+                        "
+                      >
+                        Inquiry submitted successfully.
+                        Our team will contact you soon.
+                      </div>
+                    )}
 
                     <ArrowUpRight className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:rotate-45" />
                   </motion.button>

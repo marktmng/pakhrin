@@ -7,6 +7,7 @@ import {
   ChevronRight,
   FileText,
   LayoutDashboard,
+  Mail,
   Receipt,
   Settings,
   Users,
@@ -21,6 +22,11 @@ const links = [
     title: "Dashboard",
     href: "/admin",
     icon: LayoutDashboard,
+  },
+  {
+  title: "Inquiries",
+  href: "/admin/inquiries",
+  icon: Mail,
   },
   {
     title: "Users",
