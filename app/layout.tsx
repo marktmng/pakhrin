@@ -1,16 +1,10 @@
 import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { preload } from "react-dom";
 
 import "./globals.css";
 
-import CustomCursor from "@/components/ui/CustomCursor";
-import SplashCursor from "@/components/ui/SplashCursor";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-});
+import VisualEffects from "@/components/ui/VisualEffects";
 
 export const metadata: Metadata = {
   title: "Pakhreen",
@@ -23,17 +17,22 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  preload("/fonts/inter/inter-latin.woff2", {
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous",
+  });
+
   return (
     <ClerkProvider>
       <html
         lang="en"
         data-scroll-behavior="smooth"
-        className={`${inter.variable} h-full antialiased`}
+        className="h-full antialiased"
         suppressHydrationWarning
       >
         <body className="min-h-screen font-sans">
-          <CustomCursor />
-          <SplashCursor />
+          <VisualEffects />
 
           {children}
         </body>

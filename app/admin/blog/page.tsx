@@ -8,6 +8,14 @@ import BlogTable from "@/components/admin/BlogTable";
 
 export default async function BlogAdminPage() {
   const blogs = await prisma.blog.findMany({
+    select: {
+      id: true,
+      title: true,
+      slug: true,
+      excerpt: true,
+      coverImage: true,
+      createdAt: true,
+    },
     orderBy: {
       createdAt: "desc",
     },

@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 
+import type { PaymentType } from "@prisma/client";
 import Stripe from "stripe";
 
 import { prisma } from "@/lib/prisma";
@@ -94,7 +95,7 @@ export async function POST(
         invoiceId,
         amount,
         paymentType:
-          paymentType as any,
+          paymentType as PaymentType,
         stripeSessionId:
           session.id,
       },

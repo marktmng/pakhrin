@@ -4,18 +4,38 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import MobileNavbar from "./MobileNavbar";
+
+const publicLinks = [
+  { href: "/what-we-do", label: "What we do" },
+  { href: "/who-we-are", label: "Who we are" },
+  { href: "/why-pakhreen", label: "Why pakhreen" },
+  { href: "/blog", label: "Blog" },
+  { href: "/get-started", label: "Get started" },
+  { href: "/pricing", label: "Pricing" },
+];
 
 export default function Navbar() {
   const pathname = usePathname();
 
   const [scrolled, setScrolled] = useState(false);
   const [lightSection, setLightSection] = useState(false);
+  const scrolledRef = useRef(false);
+  const lightSectionRef = useRef(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+    let frame = 0;
+
+    const updateNavState = () => {
+      frame = 0;
+
+      const nextScrolled = window.scrollY > 20;
+
+      if (nextScrolled !== scrolledRef.current) {
+        scrolledRef.current = nextScrolled;
+        setScrolled(nextScrolled);
+      }
 
       const lightSections = document.querySelectorAll(
         "[data-navbar-theme='light']"
@@ -31,25 +51,32 @@ export default function Navbar() {
         }
       });
 
-      setLightSection(isLight);
+      if (isLight !== lightSectionRef.current) {
+        lightSectionRef.current = isLight;
+        setLightSection(isLight);
+      }
     };
 
-    handleScroll();
+    const handleScroll = () => {
+      if (frame) return;
 
-    window.addEventListener("scroll", handleScroll);
+      frame = window.requestAnimationFrame(updateNavState);
+    };
 
-    return () =>
+    updateNavState();
+
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
+
+    return () => {
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+      }
+
       window.removeEventListener("scroll", handleScroll);
+    };
   }, []);
-
-  const publicLinks = [
-    { href: "/what-we-do", label: "What we do" },
-    { href: "/who-we-are", label: "Who we are" },
-    { href: "/why-pakhreen", label: "Why pakhreen" },
-    { href: "/blog", label: "Blog" },
-    { href: "/get-started", label: "Get started" },
-    { href: "/pricing", label: "Pricing" },
-  ];
 
   return (
     <motion.nav
@@ -116,6 +143,7 @@ export default function Navbar() {
                 alt="Pakhrin Logo"
                 width={170}
                 height={55}
+                sizes="170px"
                 priority
                 className="
                   absolute inset-0
@@ -146,6 +174,7 @@ export default function Navbar() {
                   alt="Pakhrin Gold Logo"
                   width={170}
                   height={55}
+                  sizes="170px"
                   priority
                   className="
                     absolute inset-0
@@ -281,7 +310,10 @@ export default function Navbar() {
         ========================= */}
 
         <div className="flex-shrink-0 lg:pl-10 ml-auto">
-          <MobileNavbar links={publicLinks} />
+          <MobileNavbar
+            links={publicLinks}
+            lightSection={lightSection}
+          />
         </div>
 
       </div>

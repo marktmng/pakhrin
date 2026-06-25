@@ -368,7 +368,7 @@ export default function WhyPakhreen() {
               </p>
 
               <h2 className="max-w-3xl text-4xl font-semibold leading-[0.95] tracking-tight md:text-6xl">
-                Great software is not rushed — it's engineered with intention.
+                Great software is not rushed — it&apos;s engineered with intention.
               </h2>
             </div>
 

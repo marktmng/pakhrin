@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import Image from "next/image";
+import { useEffect, useMemo, useState } from "react";
 
 import RichTextEditor from "@/components/RichTextEditor";
 
@@ -56,6 +57,17 @@ export default function BlogEditor({
 
     return existingImage;
   }, [coverImage, existingImage]);
+
+  useEffect(() => {
+    return () => {
+      if (
+        coverImage &&
+        previewImage.startsWith("blob:")
+      ) {
+        URL.revokeObjectURL(previewImage);
+      }
+    };
+  }, [coverImage, previewImage]);
 
   const handleChange = (
     e:
@@ -246,9 +258,12 @@ export default function BlogEditor({
                 />
 
                 {previewImage ? (
-                  <img
+                  <Image
                     src={previewImage}
                     alt="Preview"
+                    fill
+                    sizes="350px"
+                    unoptimized
                     className="absolute inset-0 w-full h-full object-cover"
                   />
                 ) : (

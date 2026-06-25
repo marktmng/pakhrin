@@ -10,6 +10,14 @@ import CareerTable from "@/components/admin/CareerTable";
 export default async function CareersAdminPage() {
   const careers =
     await prisma.career.findMany({
+      select: {
+        id: true,
+        position: true,
+        location: true,
+        jobType: true,
+        isActive: true,
+        createdAt: true,
+      },
       orderBy: {
         createdAt: "desc",
       },

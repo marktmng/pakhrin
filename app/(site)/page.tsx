@@ -8,30 +8,46 @@ import {
   Variants,
 } from "framer-motion";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
+
+const fadeUp: Variants = {
+  hidden: {
+    opacity: 0,
+    y: 60,
+  },
+
+  show: {
+    opacity: 1,
+    y: 0,
+
+    transition: {
+      duration: 0.8,
+      ease: [0.25, 0.1, 0.25, 1],
+    },
+  },
+};
+
+const coreValues = [
+  {
+    title: "1. Purpose",
+    text: "We create digital solutions that deliver meaningful impact and long-term value.",
+  },
+  {
+    title: "2. Principles",
+    text: "We work with integrity, transparency, and accountability in every product we build.",
+  },
+  {
+    title: "3. People",
+    text: "We value collaboration, creativity, and respect in every partnership.",
+  },
+  {
+    title: "4. Performance",
+    text: "We pursue excellence through innovation, precision, and continuous growth.",
+  },
+];
 
 export default function Home() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  const [hovered, setHovered] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [isMobile, setIsMobile] = useState(false);
-
   const heroRef = useRef(null);
-
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-
-    checkMobile();
-
-    window.addEventListener("resize", checkMobile);
-
-    return () => {
-      window.removeEventListener("resize", checkMobile);
-    };
-  }, []);
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -39,15 +55,8 @@ export default function Home() {
   });
 
   const scale = useTransform(scrollYProgress, [0, 1], [1, 0.9]);
-
   const opacity = useTransform(scrollYProgress, [0, 1], [1, 0]);
-
   const y = useTransform(scrollYProgress, [0, 1], [0, -60]);
-
-  const [mousePos, setMousePos] = useState({
-    x: 0,
-    y: 0,
-  });
 
   const scrollToValues = () => {
     const section = document.getElementById("values");
@@ -56,45 +65,6 @@ export default function Home() {
       behavior: "smooth",
       block: "start",
     });
-  };
-
-  const handleEnter = () => {
-    if (isMobile) return;
-
-    setHovered(true);
-
-    if (videoRef.current) {
-      videoRef.current.muted = false;
-      videoRef.current.controls = true;
-    }
-  };
-
-  const handleLeave = () => {
-    if (isMobile) return;
-
-    setHovered(false);
-
-    if (videoRef.current) {
-      videoRef.current.muted = true;
-      videoRef.current.controls = false;
-    }
-  };
-
-  const fadeUp: Variants = {
-    hidden: {
-      opacity: 0,
-      y: 60,
-    },
-
-    show: {
-      opacity: 1,
-      y: 0,
-
-      transition: {
-        duration: 0.8,
-        ease: [0.25, 0.1, 0.25, 1],
-      },
-    },
   };
 
   return (
@@ -217,7 +187,6 @@ export default function Home() {
 
           {/* VIDEO */}
           <video
-            ref={videoRef}
             src="https://pub-eab1a46333574948b55182f6d86cdd87.r2.dev/hero-video/pakhreen-video.mp4"
             autoPlay
             muted
@@ -350,24 +319,7 @@ export default function Home() {
         </div>
 
         <div className="grid md:grid-cols-2 gap-12 max-w-6xl mx-auto">
-          {[
-            {
-              title: "1. Purpose",
-              text: "We create digital solutions that deliver meaningful impact and long-term value.",
-            },
-            {
-              title: "2. Principles",
-              text: "We work with integrity, transparency, and accountability in every product we build.",
-            },
-            {
-              title: "3. People",
-              text: "We value collaboration, creativity, and respect in every partnership.",
-            },
-            {
-              title: "4. Performance",
-              text: "We pursue excellence through innovation, precision, and continuous growth.",
-            },
-          ].map((item, i) => (
+          {coreValues.map((item, i) => (
             <motion.div
               key={i}
               initial={{

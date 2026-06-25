@@ -233,7 +233,7 @@ const [form, setForm] =
                   </p>
 
                   <h2 className="text-3xl font-semibold leading-tight md:text-4xl">
-                    Tell us what you're building.
+                    Tell us what you&apos;re building.
                   </h2>
                 </div>
 

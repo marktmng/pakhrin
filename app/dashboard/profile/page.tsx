@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 import { currentUser } from "@clerk/nextjs/server";
 
@@ -54,9 +55,12 @@ export default async function ProfilePage() {
           "
         >
           <div className="flex flex-col items-center text-center">
-            <img
+            <Image
               src={clerkUser.imageUrl}
               alt="Profile"
+              width={120}
+              height={120}
+              sizes="120px"
               className="
                 h-[120px]
                 w-[120px]

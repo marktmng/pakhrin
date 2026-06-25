@@ -234,6 +234,7 @@ export default async function BlogDetail({
               {/* IMAGE OVERLAY */}
               <div className="absolute inset-0 z-10 bg-gradient-to-b from-transparent via-transparent to-black/30" />
 
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={blog.coverImage}
                 alt={blog.title}

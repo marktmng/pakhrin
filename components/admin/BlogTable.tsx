@@ -7,6 +7,7 @@ import {
   Search,
   Trash2,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -177,9 +178,12 @@ export default function BlogTable({
 
             <div>
               {blog.coverImage ? (
-                <img
+                <Image
                   src={blog.coverImage}
                   alt={blog.title}
+                  width={56}
+                  height={56}
+                  sizes="56px"
                   className="
                     w-14
                     h-14

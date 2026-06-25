@@ -9,8 +9,19 @@ export default async function ApplicationsPage() {
   const applications =
     await prisma.jobApplication.findMany(
       {
-        include: {
-          career: true,
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          phone: true,
+          status: true,
+          createdAt: true,
+          resumeKey: true,
+          career: {
+            select: {
+              position: true,
+            },
+          },
         },
         orderBy: {
           createdAt: "desc",

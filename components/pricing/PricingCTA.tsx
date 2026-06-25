@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
@@ -23,7 +21,7 @@ export default function PricingCTA() {
         </p>
 
         <h2 className="mt-5 text-5xl font-semibold text-white">
-          Let's Build Something Exceptional
+          Let&apos;s Build Something Exceptional
         </h2>
 
         <p className="mx-auto mt-6 max-w-3xl text-lg text-white/50">

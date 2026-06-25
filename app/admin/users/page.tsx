@@ -7,6 +7,14 @@ export const dynamic = "force-dynamic";
 export default async function UsersPage() {
   const users =
     await prisma.user.findMany({
+      select: {
+        id: true,
+        clerkId: true,
+        email: true,
+        name: true,
+        role: true,
+        createdAt: true,
+      },
       orderBy: {
         createdAt: "desc",
       },

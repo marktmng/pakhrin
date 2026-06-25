@@ -74,6 +74,7 @@ export default function DashboardSidebar() {
                   src="/assets/darkLogo.png"
                   alt="Pakhreen"
                   fill
+                  sizes="256px"
                   priority
                   className="object-contain object-left"
                 />
@@ -93,6 +94,7 @@ export default function DashboardSidebar() {
                     src="/assets/goldLogo.png"
                     alt="Pakhreen"
                     fill
+                    sizes="256px"
                     priority
                     className="object-contain object-left"
                   />

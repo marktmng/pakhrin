@@ -1,5 +1,3 @@
-"use client";
-
 type Application = {
   id: string;
   fullName: string;
