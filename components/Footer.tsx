@@ -6,17 +6,29 @@ import Link from "next/link";
 
 import { useEffect, useState } from "react";
 
+type PublicSettings = {
+  linkedin?: string | null;
+  instagram?: string | null;
+  facebook?: string | null;
+  youtube?: string | null;
+};
+
 function Footer() {
 
   const [settings, setSettings] =
-  useState<any>(null);
+  useState<PublicSettings | null>(null);
 
   useEffect(() => {
+    const controller = new AbortController();
+
     async function loadSettings() {
       try {
         const response =
     await fetch(
-      "/api/settings/public"
+      "/api/settings/public",
+      {
+        signal: controller.signal,
+      }
       );
 
         if (!response.ok) {
@@ -30,13 +42,26 @@ function Footer() {
             const data =
               await response.json();
 
-              setSettings(data);
+              if (!controller.signal.aborted) {
+                setSettings(data);
+              }
             } catch (error) {
+            if (
+              error instanceof DOMException &&
+              error.name === "AbortError"
+            ) {
+              return;
+            }
+
             console.error(error);
       }
     }
 
     loadSettings();
+
+    return () => {
+      controller.abort();
+    };
   }, []);
 
   return (

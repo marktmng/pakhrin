@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   Clock3,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 type Blog = {
@@ -124,9 +125,7 @@ export default function BlogCard({
             {/* IMAGE OVERLAY */}
             <div className="absolute inset-0 z-10 bg-gradient-to-b from-transparent via-transparent to-black/40" />
 
-            <motion.img
-              src={blog.coverImage}
-              alt={blog.title}
+            <motion.div
               whileHover={{
                 scale: 1.05,
               }}
@@ -135,13 +134,21 @@ export default function BlogCard({
                 ease: "easeOut",
               }}
               className="
+                relative
                 h-[240px]
                 w-full
-                object-cover
                 transition-transform
                 duration-700
               "
-            />
+            >
+              <Image
+                src={blog.coverImage}
+                alt={blog.title}
+                fill
+                sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw"
+                className="object-cover"
+              />
+            </motion.div>
 
             {/* FLOATING TAG */}
             <div

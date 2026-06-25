@@ -8,21 +8,58 @@ import {
 
 import {
   useEffect,
+  useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 
-export default function CustomCursor() {
-  const [mounted, setMounted] =
-    useState(false);
+function subscribeToFinePointer(
+  onStoreChange: () => void
+) {
+  const mediaQuery =
+    window.matchMedia("(pointer:fine)");
 
-  const [isDesktop, setIsDesktop] =
-    useState(false);
+  mediaQuery.addEventListener(
+    "change",
+    onStoreChange
+  );
+
+  return () => {
+    mediaQuery.removeEventListener(
+      "change",
+      onStoreChange
+    );
+  };
+}
+
+function getFinePointerSnapshot() {
+  return window.matchMedia(
+    "(pointer:fine)"
+  ).matches;
+}
+
+function getServerFinePointerSnapshot() {
+  return false;
+}
+
+export default function CustomCursor() {
+  const isDesktop = useSyncExternalStore(
+    subscribeToFinePointer,
+    getFinePointerSnapshot,
+    getServerFinePointerSnapshot
+  );
 
   const [isLightBackground, setIsLightBackground] =
     useState(false);
 
   const [isPointer, setIsPointer] =
     useState(false);
+
+  const isLightBackgroundRef =
+    useRef(false);
+
+  const isPointerRef =
+    useRef(false);
 
   const mouseX = useMotionValue(-100);
   const mouseY = useMotionValue(-100);
@@ -38,33 +75,6 @@ export default function CustomCursor() {
     stiffness: 350,
     mass: 0.5,
   });
-
-  useEffect(() => {
-    setMounted(true);
-
-    const mediaQuery =
-      window.matchMedia("(pointer:fine)");
-
-    setIsDesktop(mediaQuery.matches);
-
-    const handleChange = (
-      e: MediaQueryListEvent
-    ) => {
-      setIsDesktop(e.matches);
-    };
-
-    mediaQuery.addEventListener(
-      "change",
-      handleChange
-    );
-
-    return () => {
-      mediaQuery.removeEventListener(
-        "change",
-        handleChange
-      );
-    };
-  }, []);
 
   useEffect(() => {
     if (!isDesktop) return;
@@ -141,9 +151,20 @@ export default function CustomCursor() {
         <= 140 = DARK BG
       */
 
-      setIsLightBackground(
-        brightness > 140
-      );
+      const nextIsLightBackground =
+        brightness > 140;
+
+      if (
+        nextIsLightBackground !==
+        isLightBackgroundRef.current
+      ) {
+        isLightBackgroundRef.current =
+          nextIsLightBackground;
+
+        setIsLightBackground(
+          nextIsLightBackground
+        );
+      }
 
       /* =========================
          INTERACTIVE ELEMENTS
@@ -160,7 +181,18 @@ export default function CustomCursor() {
           `
         );
 
-      setIsPointer(!!clickable);
+      const nextIsPointer =
+        !!clickable;
+
+      if (
+        nextIsPointer !==
+        isPointerRef.current
+      ) {
+        isPointerRef.current =
+          nextIsPointer;
+
+        setIsPointer(nextIsPointer);
+      }
     };
 
     window.addEventListener(
@@ -184,7 +216,7 @@ export default function CustomCursor() {
      HIDE ON MOBILE
   ========================= */
 
-  if (!mounted || !isDesktop) {
+  if (!isDesktop) {
     return null;
   }
 

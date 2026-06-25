@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import Image from "next/image";
+import { useEffect, useMemo, useState } from "react";
 
 import RichTextEditor from "@/components/RichTextEditor";
 
@@ -36,6 +37,16 @@ export default function NewBlogPage() {
       coverImage
     );
   }, [coverImage]);
+
+  useEffect(() => {
+    return () => {
+      if (previewImage) {
+        URL.revokeObjectURL(
+          previewImage
+        );
+      }
+    };
+  }, [previewImage]);
 
   const handleChange = (
     e:
@@ -282,9 +293,12 @@ export default function NewBlogPage() {
                 />
 
                 {previewImage ? (
-                  <img
+                  <Image
                     src={previewImage}
                     alt="Preview"
+                    fill
+                    sizes="350px"
+                    unoptimized
                     className="
                       absolute inset-0
                       w-full h-full

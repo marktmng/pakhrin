@@ -3,44 +3,20 @@
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 type Props = {
   links: { href: string; label: string }[];
+  lightSection: boolean;
 };
 
-export default function MobileNavbar({ links }: Props) {
+export default function MobileNavbar({
+  links,
+  lightSection,
+}: Props) {
   const [isOpen, setIsOpen] = useState(false);
-  const [lightSection, setLightSection] = useState(false);
 
   const pathname = usePathname();
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const lightSections = document.querySelectorAll(
-        "[data-navbar-theme='light']"
-      );
-
-      let isLight = false;
-
-      lightSections.forEach((section) => {
-        const rect = section.getBoundingClientRect();
-
-        if (rect.top <= 120 && rect.bottom >= 120) {
-          isLight = true;
-        }
-      });
-
-      setLightSection(isLight);
-    };
-
-    handleScroll();
-
-    window.addEventListener("scroll", handleScroll);
-
-    return () =>
-      window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   return (
     <div className="lg:hidden">
@@ -178,7 +154,6 @@ export default function MobileNavbar({ links }: Props) {
                         <MobileNavItem
                           link={link}
                           isActive={isActive}
-                          lightSection={lightSection}
                           onClick={() =>
                             setIsOpen(false)
                           }
@@ -259,7 +234,6 @@ export default function MobileNavbar({ links }: Props) {
 function MobileNavItem({
   link,
   isActive,
-  lightSection,
   onClick,
 }: {
   link: {
@@ -267,7 +241,6 @@ function MobileNavItem({
     label: string;
   };
   isActive: boolean;
-  lightSection: boolean;
   onClick: () => void;
 }) {
   const [pressed, setPressed] =

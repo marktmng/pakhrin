@@ -34,9 +34,6 @@ export default function InquiryTable() {
   const [deletingId, setDeletingId] =
     useState<string | null>(null);
 
-  const [viewingId, setViewingId] =
-    useState<string | null>(null);
-
   useEffect(() => {
     const fetchInquiries =
       async () => {
@@ -156,8 +153,6 @@ export default function InquiryTable() {
     inquiry.status === "New"
   ) {
     try {
-      setViewingId(inquiry.id);
-
       const response =
         await fetch(
           `/api/admin/inquiries/${inquiry.id}`,
@@ -185,8 +180,6 @@ export default function InquiryTable() {
       }
     } catch (error) {
       console.error(error);
-    } finally {
-      setViewingId(null);
     }
   }
 };
