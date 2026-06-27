@@ -1,16 +1,24 @@
 "use client";
 
+import { useUser } from "@clerk/nextjs";
 import { motion } from "framer-motion";
 import {
-    ArrowRight,
-    CreditCard,
-    Settings,
-    ShieldCheck,
-    User,
+  ArrowRight,
+  CreditCard,
+  Settings,
+  ShieldCheck,
+  User,
 } from "lucide-react";
 import Link from "next/link";
 
 export default function UserDashboard() {
+  const { user } = useUser();
+
+  const firstName =
+    user?.firstName ||
+    user?.fullName?.split(" ")[0] ||
+    "there";
+
   const cards = [
     {
       title: "Profile",
@@ -58,7 +66,7 @@ export default function UserDashboard() {
         </p>
 
         <h1 className="mt-4 text-5xl font-semibold tracking-tight text-white md:text-6xl">
-          Welcome
+          Welcome, {firstName}
         </h1>
 
         <p className="mt-6 max-w-3xl text-lg text-white/50">
