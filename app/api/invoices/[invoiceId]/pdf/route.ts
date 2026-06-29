@@ -81,7 +81,19 @@ export async function GET(
       }
     );
 
-    y -= 50;
+    y -= 20;
+
+    page.drawText(
+      "NZBN: 9429053777492",
+      {
+        x: 50,
+        y,
+        size: 9,
+        font,
+      }
+    );
+
+    y -= 30;
 
     page.drawText("INVOICE", {
       x: 50,
@@ -328,7 +340,7 @@ export async function GET(
     y -= 15;
 
     page.drawText(
-      "contact@pakhreen.com",
+      "billing@pakhreen.com",
       {
         x: 50,
         y,
