@@ -2,6 +2,7 @@ import PricingCTA from "./pricing/PricingCTA";
 import PricingHero from "./pricing/PricingHero";
 import PricingPlans from "./pricing/PricingPlans";
 import ServicePricing from "./pricing/ServicePricing";
+import SupportPlans from "./pricing/SupportPlans";
 
 export default function PricingCard() {
   return (
@@ -9,8 +10,10 @@ export default function PricingCard() {
       <PricingHero />
 
       <PricingPlans />
+      
+      <SupportPlans/>
 
-      <ServicePricing />
+      <ServicePricing /> 
 
       <PricingCTA />
     </section>
