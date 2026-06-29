@@ -209,7 +209,7 @@ export default async function Blog() {
             </h2>
 
             <p className="text-lg leading-relaxed text-white/60">
-              We're working on insightful articles covering software
+              We&apos;re working on insightful articles covering software
               development, cloud computing, AI, cybersecurity, and
               digital innovation. Check back soon for the latest
               updates from Pakhreen.

@@ -9,7 +9,7 @@ import VisualEffects from "@/components/ui/VisualEffects";
 export const metadata: Metadata = {
   title: "Pakhreen",
   description:
-    "Software engineering company specializing in web and mobile applications.",
+    "Software engineering company",
 };
 
 export default function RootLayout({

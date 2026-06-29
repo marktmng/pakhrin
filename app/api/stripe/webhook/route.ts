@@ -7,6 +7,101 @@ import Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 
+async function recordRecurringPayment(
+  stripeInvoice: Stripe.Invoice
+) {
+  const subscriptionDetails =
+    stripeInvoice.parent
+      ?.subscription_details;
+
+  if (!subscriptionDetails) {
+    return;
+  }
+
+  const invoiceId =
+    subscriptionDetails.metadata
+      ?.invoiceId;
+
+  if (!invoiceId) {
+    return;
+  }
+
+  const invoice =
+    await prisma.invoice.findUnique({
+      where: {
+        id: invoiceId,
+      },
+    });
+
+  if (
+    !invoice ||
+    invoice.billingType !==
+      "RECURRING" ||
+    !invoice.isRecurringActive
+  ) {
+    return;
+  }
+
+  const existingPayment =
+    await prisma.payment.findUnique({
+      where: {
+        stripeSessionId:
+          stripeInvoice.id,
+      },
+    });
+
+  if (existingPayment) {
+    return;
+  }
+
+  const amount =
+    stripeInvoice.amount_paid /
+    100;
+
+  if (amount <= 0) {
+    return;
+  }
+
+  const subscription =
+    subscriptionDetails.subscription;
+
+  const stripeSubscriptionId =
+    typeof subscription === "string"
+      ? subscription
+      : subscription.id;
+
+  await prisma.payment.create({
+    data: {
+      invoiceId,
+      amount,
+      paymentType:
+        "RECURRING",
+      stripeSessionId:
+        stripeInvoice.id,
+    },
+  });
+
+  await prisma.invoice.update({
+    where: {
+      id: invoiceId,
+    },
+
+    data: {
+      paidAmount:
+        invoice.paidAmount +
+        amount,
+      remainingAmount: 0,
+      status: "PAID",
+      nextBillingDate:
+        new Date(
+          stripeInvoice.period_end *
+            1000
+        ),
+      stripeSubscriptionId,
+    },
+  });
+}
+
 export async function POST(
   request: Request
 ) {
@@ -86,6 +181,40 @@ export async function POST(
       });
     }
 
+    if (
+      invoice.billingType ===
+      "RECURRING"
+    ) {
+      const subscription =
+        session.subscription;
+
+      const stripeSubscriptionId =
+        typeof subscription ===
+        "string"
+          ? subscription
+          : subscription?.id;
+
+      if (
+        stripeSubscriptionId
+      ) {
+        await prisma.invoice.update({
+          where: {
+            id: invoiceId,
+          },
+
+          data: {
+            stripeSubscriptionId,
+            isRecurringActive:
+              true,
+          },
+        });
+      }
+
+      return NextResponse.json({
+        received: true,
+      });
+    }
+
     const amount =
       (session.amount_total ?? 0) /
       100;
@@ -141,6 +270,19 @@ export async function POST(
         status,
       },
     });
+  }
+
+  if (
+    event.type ===
+    "invoice.payment_succeeded"
+  ) {
+    const stripeInvoice =
+      event.data
+        .object as Stripe.Invoice;
+
+    await recordRecurringPayment(
+      stripeInvoice
+    );
   }
 
   return NextResponse.json({

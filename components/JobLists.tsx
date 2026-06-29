@@ -52,7 +52,7 @@ export default async function JobLists() {
             </h2>
 
             <p className="text-[#191814]/70 leading-relaxed">
-              We don't have any job openings at the moment. We're always
+              We don&apos;t have any job openings at the moment. We&apos;re always
               looking for talented people, so please check back later for
               future opportunities.
             </p>
