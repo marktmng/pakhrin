@@ -97,6 +97,18 @@ enum PaymentType {
   DEPOSIT
   FINAL
   FULL
+  RECURRING
+}
+
+enum BillingType {
+  ONE_TIME
+  RECURRING
+}
+
+enum BillingInterval {
+  MONTHLY
+  QUARTERLY
+  YEARLY
 }
 
 model User {
@@ -134,6 +146,16 @@ model Invoice {
   status InvoiceStatus @default(PENDING)
 
   dueDate DateTime?
+
+  billingType BillingType @default(ONE_TIME)
+
+  billingInterval BillingInterval?
+
+  nextBillingDate DateTime?
+
+  isRecurringActive Boolean @default(true)
+
+  stripeSubscriptionId String? @unique
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

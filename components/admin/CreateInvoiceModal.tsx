@@ -6,6 +6,21 @@ type Props = {
   onClose: () => void;
 };
 
+type BillingType =
+  | "ONE_TIME"
+  | "RECURRING";
+
+type BillingInterval =
+  | "MONTHLY"
+  | "QUARTERLY"
+  | "YEARLY";
+
+function getTodayInputValue() {
+  return new Date()
+    .toISOString()
+    .slice(0, 10);
+}
+
 export default function CreateInvoiceModal({
   onClose,
 }: Props) {
@@ -17,6 +32,13 @@ export default function CreateInvoiceModal({
     projectName: "",
     serviceType: "",
     totalAmount: "",
+    billingType:
+      "ONE_TIME" as BillingType,
+    billingInterval:
+      "MONTHLY" as BillingInterval,
+    nextBillingDate:
+      getTodayInputValue(),
+    dueDate: "",
   });
 
   const handleSubmit = async (
@@ -37,7 +59,25 @@ export default function CreateInvoiceModal({
               "application/json",
           },
 
-          body: JSON.stringify(form),
+          body: JSON.stringify({
+            ...form,
+            billingInterval:
+              form.billingType ===
+              "RECURRING"
+                ? form.billingInterval
+                : null,
+            nextBillingDate:
+              form.billingType ===
+              "RECURRING"
+                ? form.nextBillingDate
+                : null,
+            dueDate:
+              form.billingType ===
+                "RECURRING" &&
+              form.dueDate
+                ? form.dueDate
+                : null,
+          }),
         }
       );
 
@@ -178,6 +218,135 @@ export default function CreateInvoiceModal({
               text-white
             "
           />
+
+          <select
+            value={form.billingType}
+            onChange={(e) =>
+              setForm({
+                ...form,
+                billingType:
+                  e.target
+                    .value as BillingType,
+              })
+            }
+            className="
+              w-full
+              rounded-2xl
+              border
+              border-white/10
+              bg-black/30
+              px-4
+              py-3
+              text-white
+            "
+          >
+            <option value="ONE_TIME">
+              One-Time
+            </option>
+
+            <option value="RECURRING">
+              Recurring
+            </option>
+          </select>
+
+          {form.billingType ===
+            "RECURRING" && (
+            <>
+              <select
+                value={
+                  form.billingInterval
+                }
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    billingInterval:
+                      e.target
+                        .value as BillingInterval,
+                  })
+                }
+                className="
+                  w-full
+                  rounded-2xl
+                  border
+                  border-white/10
+                  bg-black/30
+                  px-4
+                  py-3
+                  text-white
+                "
+              >
+                <option value="MONTHLY">
+                  Monthly
+                </option>
+
+                <option value="QUARTERLY">
+                  Quarterly
+                </option>
+
+                <option value="YEARLY">
+                  Yearly
+                </option>
+              </select>
+
+              <div>
+                <p className="mb-2 text-xs uppercase tracking-[0.2em] text-white/30">
+                  Next Billing Date
+                </p>
+
+                <input
+                  type="date"
+                  value={
+                    form.nextBillingDate
+                  }
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      nextBillingDate:
+                        e.target.value,
+                    })
+                  }
+                  className="
+                    w-full
+                    rounded-2xl
+                    border
+                    border-white/10
+                    bg-black/30
+                    px-4
+                    py-3
+                    text-white
+                  "
+                />
+              </div>
+
+              <div>
+                <p className="mb-2 text-xs uppercase tracking-[0.2em] text-white/30">
+                  Due Date (Optional)
+                </p>
+
+                <input
+                  type="date"
+                  value={form.dueDate}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      dueDate:
+                        e.target.value,
+                    })
+                  }
+                  className="
+                    w-full
+                    rounded-2xl
+                    border
+                    border-white/10
+                    bg-black/30
+                    px-4
+                    py-3
+                    text-white
+                  "
+                />
+              </div>
+            </>
+          )}
 
           <div className="flex gap-4">
             <button

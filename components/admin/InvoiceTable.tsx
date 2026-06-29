@@ -14,7 +14,35 @@ type Invoice = {
   paidAmount: number;
   remainingAmount: number;
   status: string;
+  billingType:
+    | "ONE_TIME"
+    | "RECURRING";
+  billingInterval:
+    | "MONTHLY"
+    | "QUARTERLY"
+    | "YEARLY"
+    | null;
+  nextBillingDate: string | null;
+  isRecurringActive: boolean;
 };
+
+const billingIntervalLabels = {
+  MONTHLY: "Monthly",
+  QUARTERLY: "Quarterly",
+  YEARLY: "Yearly",
+};
+
+function formatDate(
+  value: string | null
+) {
+  if (!value) {
+    return "N/A";
+  }
+
+  return new Date(
+    value
+  ).toLocaleDateString("en-NZ");
+}
 
 export default function InvoiceTable() {
   const [invoices, setInvoices] =
@@ -25,6 +53,13 @@ export default function InvoiceTable() {
 
   const [open, setOpen] =
     useState(false);
+
+  const [
+    updatingInvoiceId,
+    setUpdatingInvoiceId,
+  ] = useState<string | null>(
+    null
+  );
 
   useEffect(() => {
     const fetchInvoices =
@@ -48,6 +83,62 @@ export default function InvoiceTable() {
 
     fetchInvoices();
   }, []);
+
+  const handleDisableRecurring =
+    async (invoiceId: string) => {
+      try {
+        setUpdatingInvoiceId(
+          invoiceId
+        );
+
+        const response =
+          await fetch(
+            "/api/admin/invoices",
+            {
+              method: "PATCH",
+
+              headers: {
+                "Content-Type":
+                  "application/json",
+              },
+
+              body: JSON.stringify({
+                invoiceId,
+                isRecurringActive:
+                  false,
+              }),
+            }
+          );
+
+        if (!response.ok) {
+          throw new Error(
+            "Failed to disable recurring invoice"
+          );
+        }
+
+        const updatedInvoice =
+          await response.json();
+
+        setInvoices((current) =>
+          current.map((invoice) =>
+            invoice.id === invoiceId
+              ? {
+                  ...invoice,
+                  isRecurringActive:
+                    updatedInvoice.isRecurringActive,
+                }
+              : invoice
+          )
+        );
+      } catch (error) {
+        console.error(error);
+        alert(
+          "Unable to disable recurring invoice"
+        );
+      } finally {
+        setUpdatingInvoiceId(null);
+      }
+    };
 
   return (
     <>
@@ -144,6 +235,22 @@ export default function InvoiceTable() {
                   </th>
 
                   <th className="px-6 py-4 text-left text-sm font-medium text-white/60">
+                    Billing Type
+                  </th>
+
+                  <th className="px-6 py-4 text-left text-sm font-medium text-white/60">
+                    Billing Interval
+                  </th>
+
+                  <th className="px-6 py-4 text-left text-sm font-medium text-white/60">
+                    Next Billing
+                  </th>
+
+                  <th className="px-6 py-4 text-left text-sm font-medium text-white/60">
+                    Recurring Status
+                  </th>
+
+                  <th className="px-6 py-4 text-left text-sm font-medium text-white/60">
                     Total
                   </th>
 
@@ -184,6 +291,84 @@ export default function InvoiceTable() {
                         {
                           invoice.serviceType
                         }
+                      </td>
+
+                      <td className="px-6 py-4 text-white">
+                        {invoice.billingType ===
+                        "RECURRING"
+                          ? "Recurring"
+                          : "One-Time"}
+                      </td>
+
+                      <td className="px-6 py-4 text-white">
+                        {invoice.billingInterval
+                          ? billingIntervalLabels[
+                              invoice
+                                .billingInterval
+                            ]
+                          : "N/A"}
+                      </td>
+
+                      <td className="px-6 py-4 text-white">
+                        {formatDate(
+                          invoice.nextBillingDate
+                        )}
+                      </td>
+
+                      <td className="px-6 py-4">
+                        {invoice.billingType ===
+                        "RECURRING" ? (
+                          <div className="flex flex-col gap-2">
+                            <span
+                              className="
+                                rounded-full
+                                bg-[#B5892D]/15
+                                px-3
+                                py-1
+                                text-xs
+                                text-[#B5892D]
+                              "
+                            >
+                              {invoice.isRecurringActive
+                                ? "Active"
+                                : "Inactive"}
+                            </span>
+
+                            {invoice.isRecurringActive && (
+                              <button
+                                onClick={() =>
+                                  handleDisableRecurring(
+                                    invoice.id
+                                  )
+                                }
+                                disabled={
+                                  updatingInvoiceId ===
+                                  invoice.id
+                                }
+                                className="
+                                  rounded-full
+                                  border
+                                  border-white/10
+                                  px-3
+                                  py-1
+                                  text-xs
+                                  text-white
+                                  transition
+                                  hover:bg-white/5
+                                "
+                              >
+                                {updatingInvoiceId ===
+                                invoice.id
+                                  ? "Disabling..."
+                                  : "Disable"}
+                              </button>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-white/40">
+                            N/A
+                          </span>
+                        )}
                       </td>
 
                       <td className="px-6 py-4 text-white">

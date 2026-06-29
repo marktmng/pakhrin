@@ -12,7 +12,59 @@ type Invoice = {
   paidAmount: number;
   remainingAmount: number;
   status: string;
+  billingType:
+    | "ONE_TIME"
+    | "RECURRING";
+  billingInterval:
+    | "MONTHLY"
+    | "QUARTERLY"
+    | "YEARLY"
+    | null;
+  nextBillingDate: string | null;
+  isRecurringActive: boolean;
+  stripeSubscriptionId:
+    | string
+    | null;
 };
+
+const billingIntervalLabels = {
+  MONTHLY: "Monthly",
+  QUARTERLY: "Quarterly",
+  YEARLY: "Yearly",
+};
+
+function getBillingBadge(
+  invoice: Invoice
+) {
+  if (
+    invoice.billingType ===
+    "ONE_TIME"
+  ) {
+    return "One-Time";
+  }
+
+  if (!invoice.billingInterval) {
+    return "Recurring";
+  }
+
+  return `Recurring ${
+    billingIntervalLabels[
+      invoice.billingInterval
+    ]
+  }`;
+}
+
+function formatDate(
+  value: string | null
+) {
+  if (!value) {
+    return "N/A";
+  }
+
+  return new Date(
+    value
+  ).toLocaleDateString("en-NZ");
+}
 
 export default function BillingInvoices() {
   const [invoices, setInvoices] =
@@ -50,6 +102,7 @@ export default function BillingInvoices() {
       | "DEPOSIT"
       | "FULL"
       | "FINAL"
+      | "RECURRING"
   ) => {
     try {
       const response =
@@ -147,7 +200,17 @@ export default function BillingInvoices() {
       ) : (
         <div className="mt-8 space-y-4">
           {invoices.map(
-            (invoice) => (
+            (invoice) => {
+              const isRecurring =
+                invoice.billingType ===
+                "RECURRING";
+
+              const hasSubscription =
+                Boolean(
+                  invoice.stripeSubscriptionId
+                );
+
+              return (
               <div
                 key={invoice.id}
                 className="
@@ -160,11 +223,28 @@ export default function BillingInvoices() {
               >
                 <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                   <div>
-                    <p className="text-sm text-[#B5892D]">
-                      {
-                        invoice.invoiceNumber
-                      }
-                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-sm text-[#B5892D]">
+                        {
+                          invoice.invoiceNumber
+                        }
+                      </p>
+
+                      <span
+                        className="
+                          rounded-full
+                          bg-[#B5892D]/15
+                          px-3
+                          py-1
+                          text-xs
+                          text-[#B5892D]
+                        "
+                      >
+                        {getBillingBadge(
+                          invoice
+                        )}
+                      </span>
+                    </div>
 
                     <h3 className="mt-2 text-xl font-semibold text-white">
                       {
@@ -179,7 +259,46 @@ export default function BillingInvoices() {
                     </p>
                   </div>
 
-                  <div className="grid gap-4 md:grid-cols-3">
+                  <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-6">
+                    <div>
+                      <p className="text-xs uppercase tracking-[0.2em] text-white/30">
+                        Billing Type
+                      </p>
+
+                      <p className="mt-1 text-white">
+                        {isRecurring
+                          ? "Recurring"
+                          : "One-Time"}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-xs uppercase tracking-[0.2em] text-white/30">
+                        Interval
+                      </p>
+
+                      <p className="mt-1 text-white">
+                        {invoice.billingInterval
+                          ? billingIntervalLabels[
+                              invoice
+                                .billingInterval
+                            ]
+                          : "N/A"}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-xs uppercase tracking-[0.2em] text-white/30">
+                        Next Billing
+                      </p>
+
+                      <p className="mt-1 text-white">
+                        {formatDate(
+                          invoice.nextBillingDate
+                        )}
+                      </p>
+                    </div>
+
                     <div>
                       <p className="text-xs uppercase tracking-[0.2em] text-white/30">
                         Total
@@ -208,8 +327,9 @@ export default function BillingInvoices() {
                       </p>
 
                       <p className="mt-1 text-white">
-                        NZ$
-                        {invoice.remainingAmount.toLocaleString()}
+                        {isRecurring
+                          ? "N/A"
+                          : `NZ$${invoice.remainingAmount.toLocaleString()}`}
                       </p>
                     </div>
                   </div>
@@ -248,7 +368,71 @@ export default function BillingInvoices() {
                       Download PDF
                     </a>
 
-                    {invoice.status ===
+                    {isRecurring &&
+                      !invoice
+                        .isRecurringActive && (
+                        <span
+                          className="
+                            rounded-full
+                            border
+                            border-white/10
+                            px-4
+                            py-2
+                            text-xs
+                            text-white/50
+                          "
+                        >
+                          Recurring Disabled
+                        </span>
+                      )}
+
+                    {isRecurring &&
+                      invoice
+                        .isRecurringActive &&
+                      hasSubscription && (
+                        <span
+                          className="
+                            rounded-full
+                            border
+                            border-green-500/30
+                            bg-green-500/10
+                            px-4
+                            py-2
+                            text-xs
+                            text-green-400
+                          "
+                        >
+                          Recurring Active
+                        </span>
+                      )}
+
+                    {isRecurring &&
+                      invoice
+                        .isRecurringActive &&
+                      !hasSubscription && (
+                        <button
+                          onClick={() =>
+                            handlePayment(
+                              invoice.id,
+                              "RECURRING"
+                            )
+                          }
+                          className="
+                            rounded-full
+                            bg-[#B5892D]
+                            px-4
+                            py-2
+                            text-xs
+                            font-medium
+                            text-[#191814]
+                          "
+                        >
+                          Pay Recurring
+                        </button>
+                      )}
+
+                    {!isRecurring &&
+                      invoice.status ===
                       "PENDING" && (
                       <div className="flex gap-2">
                         <button
@@ -293,7 +477,8 @@ export default function BillingInvoices() {
                       </div>
                     )}
 
-                    {invoice.status ===
+                    {!isRecurring &&
+                      invoice.status ===
                       "PARTIAL" && (
                       <button
                         onClick={() =>
@@ -316,7 +501,8 @@ export default function BillingInvoices() {
                       </button>
                     )}
 
-                    {invoice.status ===
+                    {!isRecurring &&
+                      invoice.status ===
                       "PAID" && (
                       <span
                         className="
@@ -336,7 +522,8 @@ export default function BillingInvoices() {
                   </div>
                 </div>
               </div>
-            )
+              );
+            }
           )}
         </div>
       )}
