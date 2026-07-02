@@ -1,10 +1,6 @@
 # Pakhreen
 
 <p align="center">
-  <img src="public/logo.png" alt="Pakhreen Logo" width="180" />
-</p>
-
-<p align="center">
   <strong>Precision Software & Digital Solutions</strong><br/>
   Building modern software, cloud solutions, and digital experiences for businesses.
 </p>
@@ -142,13 +138,13 @@ styles/
 Clone the repository
 
 ```bash
-git clone https://github.com/yourusername/pakhreen.git
+git clone git clone https://github.com/marktmng/pakhrin.git
 ```
 
 Navigate into the project
 
 ```bash
-cd pakhreen
+cd pakhrin-website
 ```
 
 Install dependencies
