@@ -1,7 +1,7 @@
 # Pakhreen
 
 <p align="center">
-  <strong>Precision Software & Digital Solutions</strong><br/>
+  <strong>Software. Design. Innovation.</strong><br/>
   Building modern software, cloud solutions, and digital experiences for businesses.
 </p>
 
