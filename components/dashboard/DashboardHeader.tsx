@@ -2,7 +2,7 @@
 
 import { UserButton } from "@clerk/nextjs";
 import { motion } from "framer-motion";
-import { Sparkles } from "lucide-react";
+import { Menu, Sparkles } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 function getPageTitle(pathname: string) {
@@ -23,7 +23,13 @@ function getPageTitle(pathname: string) {
   return "Client Portal";
 }
 
-export default function DashboardHeader() {
+type DashboardHeaderProps = {
+  onMenuClick?: () => void;
+};
+
+export default function DashboardHeader({
+  onMenuClick,
+}: DashboardHeaderProps) {
   const pathname = usePathname();
 
   const pageTitle = getPageTitle(pathname);
@@ -45,14 +51,26 @@ export default function DashboardHeader() {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
+          className="flex items-center gap-4"
         >
-          <p className="text-[11px] uppercase tracking-[0.45em] text-[#B5892D]/70">
-            Pakhreen User Portal
-          </p>
+          <button
+            type="button"
+            onClick={onMenuClick}
+            aria-label="Open navigation"
+            className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/[0.06] bg-white/[0.03] text-white transition hover:bg-white/[0.06] lg:hidden"
+          >
+            <Menu size={20} />
+          </button>
 
-          <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-white">
-            {pageTitle}
-          </h1>
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.45em] text-[#B5892D]/70">
+              Pakhreen User Portal
+            </p>
+
+            <h1 className="mt-2 text-3xl font-semibold tracking-[-0.04em] text-white">
+              {pageTitle}
+            </h1>
+          </div>
         </motion.div>
 
         {/* RIGHT */}

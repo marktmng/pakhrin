@@ -4,6 +4,8 @@ import { useState } from "react";
 
 type Props = {
   onClose: () => void;
+  onSaved?: () => void | Promise<void>;
+  invoice?: InvoiceFormInvoice | null;
 };
 
 type BillingType =
@@ -15,31 +17,99 @@ type BillingInterval =
   | "QUARTERLY"
   | "YEARLY";
 
+type InvoiceFormInvoice = {
+  id: string;
+  projectName: string;
+  serviceType: string;
+  totalAmount: number;
+  billingType: BillingType;
+  billingInterval:
+    | BillingInterval
+    | null;
+  nextBillingDate: string | null;
+  dueDate: string | null;
+  user: {
+    email: string;
+  };
+};
+
 function getTodayInputValue() {
   return new Date()
     .toISOString()
     .slice(0, 10);
 }
 
+function getDateInputValue(
+  value: string | null
+) {
+  if (!value) {
+    return "";
+  }
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+
+  return date
+    .toISOString()
+    .slice(0, 10);
+}
+
+function getInitialForm(
+  invoice?: InvoiceFormInvoice | null
+) {
+  if (!invoice) {
+    return {
+      email: "",
+      projectName: "",
+      serviceType: "",
+      totalAmount: "",
+      billingType:
+        "ONE_TIME" as BillingType,
+      billingInterval:
+        "MONTHLY" as BillingInterval,
+      nextBillingDate:
+        getTodayInputValue(),
+      dueDate: "",
+    };
+  }
+
+  return {
+    email: invoice.user.email,
+    projectName: invoice.projectName,
+    serviceType: invoice.serviceType,
+    totalAmount: String(
+      invoice.totalAmount
+    ),
+    billingType: invoice.billingType,
+    billingInterval:
+      invoice.billingInterval ??
+      "MONTHLY",
+    nextBillingDate:
+      getDateInputValue(
+        invoice.nextBillingDate
+      ) || getTodayInputValue(),
+    dueDate: getDateInputValue(
+      invoice.dueDate
+    ),
+  };
+}
+
 export default function CreateInvoiceModal({
   onClose,
+  onSaved,
+  invoice,
 }: Props) {
+  const isEditing = Boolean(invoice);
+
   const [loading, setLoading] =
     useState(false);
 
-  const [form, setForm] = useState({
-    email: "",
-    projectName: "",
-    serviceType: "",
-    totalAmount: "",
-    billingType:
-      "ONE_TIME" as BillingType,
-    billingInterval:
-      "MONTHLY" as BillingInterval,
-    nextBillingDate:
-      getTodayInputValue(),
-    dueDate: "",
-  });
+  const [form, setForm] = useState(
+    getInitialForm(invoice)
+  );
 
   const handleSubmit = async (
     e: React.FormEvent
@@ -52,7 +122,9 @@ export default function CreateInvoiceModal({
       const response = await fetch(
         "/api/admin/invoices",
         {
-          method: "POST",
+          method: isEditing
+            ? "PATCH"
+            : "POST",
 
           headers: {
             "Content-Type":
@@ -60,6 +132,7 @@ export default function CreateInvoiceModal({
           },
 
           body: JSON.stringify({
+            invoiceId: invoice?.id,
             ...form,
             billingInterval:
               form.billingType ===
@@ -82,16 +155,38 @@ export default function CreateInvoiceModal({
       );
 
       if (!response.ok) {
+        const data =
+          await response.json();
+
         throw new Error(
-          "Failed to create invoice"
+          data.error ||
+            `Failed to ${
+              isEditing
+                ? "update"
+                : "create"
+            } invoice`
         );
       }
 
-      window.location.reload();
+      await onSaved?.();
+
+      alert(
+        isEditing
+          ? "Invoice updated successfully."
+          : "Invoice created successfully."
+      );
+
+      onClose();
     } catch (error) {
       console.error(error);
       alert(
-        "Unable to create invoice"
+        error instanceof Error
+          ? error.message
+          : `Unable to ${
+              isEditing
+                ? "update"
+                : "create"
+            } invoice`
       );
     } finally {
       setLoading(false);
@@ -123,7 +218,9 @@ export default function CreateInvoiceModal({
         "
       >
         <h2 className="text-3xl font-semibold text-white">
-          Create Invoice
+          {isEditing
+            ? "Edit Invoice"
+            : "Create Invoice"}
         </h2>
 
         <form
@@ -362,8 +459,12 @@ export default function CreateInvoiceModal({
               "
             >
               {loading
-                ? "Creating..."
-                : "Create Invoice"}
+                ? isEditing
+                  ? "Updating..."
+                  : "Creating..."
+                : isEditing
+                  ? "Update Invoice"
+                  : "Create Invoice"}
             </button>
 
             <button

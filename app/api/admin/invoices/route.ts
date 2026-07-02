@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { InvoiceStatus } from "@prisma/client";
+
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 
@@ -37,6 +39,21 @@ function parseDateInput(
   }
 
   return date;
+}
+
+function getOneTimeInvoiceStatus(
+  paidAmount: number,
+  remainingAmount: number
+) {
+  if (remainingAmount === 0) {
+    return InvoiceStatus.PAID;
+  }
+
+  if (paidAmount > 0) {
+    return InvoiceStatus.PARTIAL;
+  }
+
+  return InvoiceStatus.PENDING;
 }
 
 export async function POST(
@@ -200,18 +217,35 @@ export async function PATCH(
     const {
       invoiceId,
       isRecurringActive,
+      email,
+      projectName,
+      serviceType,
+      totalAmount,
+      dueDate,
+      billingType,
+      billingInterval,
+      nextBillingDate,
     } = await request.json();
+
+    const isInvoiceDetailsUpdate =
+      typeof email === "string" ||
+      typeof projectName ===
+        "string" ||
+      typeof serviceType ===
+        "string" ||
+      typeof totalAmount !==
+        "undefined" ||
+      typeof billingType ===
+        "string";
 
     if (
       typeof invoiceId !==
-        "string" ||
-      typeof isRecurringActive !==
-        "boolean"
+      "string"
     ) {
       return NextResponse.json(
         {
           error:
-            "Invalid recurring invoice update.",
+            "Invalid invoice update.",
         },
         {
           status: 400,
@@ -234,6 +268,220 @@ export async function PATCH(
         },
         {
           status: 404,
+        }
+      );
+    }
+
+    if (isInvoiceDetailsUpdate) {
+      if (
+        typeof email !== "string" ||
+        email.trim().length === 0 ||
+        typeof projectName !==
+          "string" ||
+        projectName.trim().length ===
+          0 ||
+        typeof serviceType !==
+          "string" ||
+        serviceType.trim().length ===
+          0
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "Client email, project name, and service type are required.",
+          },
+          {
+            status: 400,
+          }
+        );
+      }
+
+      const invoiceBillingType =
+        billingType === "RECURRING"
+          ? "RECURRING"
+          : "ONE_TIME";
+
+      const invoiceBillingInterval =
+        invoiceBillingType ===
+          "RECURRING" &&
+        isBillingInterval(
+          billingInterval
+        )
+          ? billingInterval
+          : null;
+
+      if (
+        invoiceBillingType ===
+          "RECURRING" &&
+        !invoiceBillingInterval
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "Billing interval is required.",
+          },
+          {
+            status: 400,
+          }
+        );
+      }
+
+      const invoiceTotalAmount =
+        Number(totalAmount);
+
+      if (
+        !Number.isFinite(
+          invoiceTotalAmount
+        ) ||
+        invoiceTotalAmount <= 0
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "Total amount must be greater than zero.",
+          },
+          {
+            status: 400,
+          }
+        );
+      }
+
+      const user =
+        await prisma.user.findUnique({
+          where: {
+            email: email.trim(),
+          },
+        });
+
+      if (!user) {
+        return NextResponse.json(
+          {
+            error:
+              "User not found.",
+          },
+          {
+            status: 404,
+          }
+        );
+      }
+
+      const remainingAmount =
+        invoiceBillingType ===
+        "RECURRING"
+          ? 0
+          : Math.max(
+              invoiceTotalAmount -
+                invoice.paidAmount,
+              0
+            );
+
+      const invoiceStatus =
+        invoiceBillingType ===
+        "RECURRING"
+          ? invoice.billingType ===
+            "RECURRING"
+            ? invoice.status
+            : InvoiceStatus.PENDING
+          : getOneTimeInvoiceStatus(
+              invoice.paidAmount,
+              remainingAmount
+            );
+
+      const isChangingToOneTime =
+        invoice.billingType ===
+          "RECURRING" &&
+        invoiceBillingType ===
+          "ONE_TIME";
+
+      if (
+        isChangingToOneTime &&
+        invoice.isRecurringActive &&
+        invoice.stripeSubscriptionId
+      ) {
+        await stripe.subscriptions.cancel(
+          invoice.stripeSubscriptionId
+        );
+      }
+
+      const updatedInvoice =
+        await prisma.invoice.update({
+          where: {
+            id: invoiceId,
+          },
+
+          data: {
+            userId: user.id,
+
+            projectName:
+              projectName.trim(),
+
+            serviceType:
+              serviceType.trim(),
+
+            totalAmount:
+              invoiceTotalAmount,
+
+            remainingAmount,
+
+            status: invoiceStatus,
+
+            dueDate:
+              parseDateInput(dueDate),
+
+            billingType:
+              invoiceBillingType,
+
+            billingInterval:
+              invoiceBillingInterval,
+
+            nextBillingDate:
+              invoiceBillingType ===
+              "RECURRING"
+                ? parseDateInput(
+                    nextBillingDate
+                  ) ??
+                  invoice.nextBillingDate ??
+                  new Date()
+                : null,
+
+            isRecurringActive:
+              invoiceBillingType ===
+              "RECURRING"
+                ? invoice.billingType ===
+                  "RECURRING"
+                  ? invoice.isRecurringActive
+                  : true
+                : false,
+
+            ...(isChangingToOneTime
+              ? {
+                  stripeSubscriptionId:
+                    null,
+                }
+              : {}),
+          },
+
+          include: {
+            user: true,
+          },
+        });
+
+      return NextResponse.json(
+        updatedInvoice
+      );
+    }
+
+    if (
+      typeof isRecurringActive !==
+      "boolean"
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Invalid recurring invoice update.",
+        },
+        {
+          status: 400,
         }
       );
     }
@@ -284,6 +532,82 @@ export async function PATCH(
       {
         error:
           "Unable to update invoice",
+      },
+      {
+        status: 500,
+      }
+    );
+  }
+}
+
+export async function DELETE(
+  request: Request
+) {
+  try {
+    const { invoiceId } =
+      await request.json();
+
+    if (
+      typeof invoiceId !==
+      "string"
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Invalid invoice delete request.",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+    const invoice =
+      await prisma.invoice.findUnique({
+        where: {
+          id: invoiceId,
+        },
+      });
+
+    if (!invoice) {
+      return NextResponse.json(
+        {
+          error:
+            "Invoice not found.",
+        },
+        {
+          status: 404,
+        }
+      );
+    }
+
+    if (
+      invoice.billingType ===
+        "RECURRING" &&
+      invoice.isRecurringActive &&
+      invoice.stripeSubscriptionId
+    ) {
+      await stripe.subscriptions.cancel(
+        invoice.stripeSubscriptionId
+      );
+    }
+
+    await prisma.invoice.delete({
+      where: {
+        id: invoiceId,
+      },
+    });
+
+    return NextResponse.json({
+      success: true,
+    });
+  } catch (error) {
+    console.error(error);
+
+    return NextResponse.json(
+      {
+        error:
+          "Unable to delete invoice",
       },
       {
         status: 500,

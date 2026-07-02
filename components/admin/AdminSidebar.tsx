@@ -62,11 +62,26 @@ const links = [
   },
 ];
 
-export default function AdminSidebar() {
+type AdminSidebarProps = {
+  variant?: "desktop" | "drawer";
+  onNavigate?: () => void;
+};
+
+export default function AdminSidebar({
+  variant = "desktop",
+  onNavigate,
+}: AdminSidebarProps) {
   const pathname = usePathname();
+  const isDrawer = variant === "drawer";
 
   return (
-    <aside className="relative hidden w-[320px] border-r border-white/[0.06] bg-white/[0.02] backdrop-blur-3xl lg:flex lg:flex-col">
+    <aside
+      className={`relative border-r border-white/[0.06] bg-white/[0.02] backdrop-blur-3xl ${
+        isDrawer
+          ? "flex h-full w-full flex-col overflow-y-auto"
+          : "hidden w-[320px] lg:flex lg:flex-col"
+      }`}
+    >
       {/* Glow */}
       <div className="absolute left-0 top-0 h-full w-full bg-[radial-gradient(circle_at_top_left,rgba(181,137,45,0.08),transparent_40%)]" />
 
@@ -84,6 +99,8 @@ export default function AdminSidebar() {
             <Link
                 href="/admin"
                 onClick={(e) => {
+                  onNavigate?.();
+
                   if (pathname === "/admin") {
                     e.preventDefault();
                     window.location.reload();
@@ -184,6 +201,7 @@ export default function AdminSidebar() {
               >
                 <Link
                   href={item.href}
+                  onClick={onNavigate}
                   className={`group relative flex items-center justify-between overflow-hidden rounded-2xl px-5 py-4 transition-all duration-300 ${
                     active
                       ? "border border-[#B5892D]/20 bg-[#B5892D]/10"
@@ -193,7 +211,11 @@ export default function AdminSidebar() {
                   {/* Active Glow */}
                   {active && (
                     <motion.div
-                      layoutId="sidebar-active"
+                      layoutId={
+                        isDrawer
+                          ? "sidebar-active-drawer"
+                          : "sidebar-active"
+                      }
                       className="absolute inset-0 bg-[radial-gradient(circle_at_left,rgba(181,137,45,0.12),transparent_70%)]"
                     />
                   )}

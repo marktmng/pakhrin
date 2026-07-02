@@ -37,11 +37,26 @@ const links = [
   },
 ];
 
-export default function DashboardSidebar() {
+type DashboardSidebarProps = {
+  variant?: "desktop" | "drawer";
+  onNavigate?: () => void;
+};
+
+export default function DashboardSidebar({
+  variant = "desktop",
+  onNavigate,
+}: DashboardSidebarProps) {
   const pathname = usePathname();
+  const isDrawer = variant === "drawer";
 
   return (
-    <aside className="relative hidden w-[320px] border-r border-white/[0.06] bg-white/[0.02] backdrop-blur-3xl lg:flex lg:flex-col">
+    <aside
+      className={`relative border-r border-white/[0.06] bg-white/[0.02] backdrop-blur-3xl ${
+        isDrawer
+          ? "flex h-full w-full flex-col overflow-y-auto"
+          : "hidden w-[320px] lg:flex lg:flex-col"
+      }`}
+    >
       <div className="absolute left-0 top-0 h-full w-full bg-[radial-gradient(circle_at_top_left,rgba(181,137,45,0.08),transparent_40%)]" />
 
       {/* Logo Area */}
@@ -58,6 +73,8 @@ export default function DashboardSidebar() {
             <Link
               href="/dashboard"
               onClick={(e) => {
+                onNavigate?.();
+
                 if (pathname === "/dashboard") {
                   e.preventDefault();
                   window.location.reload();
@@ -157,6 +174,7 @@ export default function DashboardSidebar() {
               >
                 <Link
                   href={item.href}
+                  onClick={onNavigate}
                   className={`group relative flex items-center justify-between overflow-hidden rounded-2xl px-5 py-4 transition-all duration-300 ${
                     active
                       ? "border border-[#B5892D]/20 bg-[#B5892D]/10"
