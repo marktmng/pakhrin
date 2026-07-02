@@ -1,4 +1,9 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useState, type ReactNode } from "react";
+
+import MobileSidebarDrawer from "@/components/dashboard/MobileSidebarDrawer";
+
 import AdminHeader from "./AdminHeader";
 import AdminSidebar from "./AdminSidebar";
 
@@ -9,6 +14,14 @@ interface DashboardShellProps {
 export default function DashboardShell({
   children,
 }: DashboardShellProps) {
+  const [
+    sidebarOpen,
+    setSidebarOpen,
+  ] = useState(false);
+
+  const closeSidebar = () =>
+    setSidebarOpen(false);
+
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#191814] text-white">
       {/* BACKGROUND GLOW */}
@@ -37,11 +50,25 @@ export default function DashboardShell({
         {/* SIDEBAR */}
         <AdminSidebar />
 
-        {/* CONTENT */}
-        <div className="flex flex-1 flex-col">
-          <AdminHeader />
+        <MobileSidebarDrawer
+          open={sidebarOpen}
+          onClose={closeSidebar}
+        >
+          <AdminSidebar
+            variant="drawer"
+            onNavigate={closeSidebar}
+          />
+        </MobileSidebarDrawer>
 
-          <main className="flex-1 px-6 py-8 md:px-10 lg:px-14">
+        {/* CONTENT */}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <AdminHeader
+            onMenuClick={() =>
+              setSidebarOpen(true)
+            }
+          />
+
+          <main className="min-w-0 flex-1 px-6 py-8 md:px-10 lg:px-14">
             {children}
           </main>
         </div>
