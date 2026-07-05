@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { InvoiceStatus } from "@prisma/client";
+import type Stripe from "stripe";
 
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
@@ -54,6 +55,310 @@ function getOneTimeInvoiceStatus(
   }
 
   return InvoiceStatus.PENDING;
+}
+
+function getStripeObjectId(
+  value: string | { id: string } | null
+) {
+  if (!value) {
+    return null;
+  }
+
+  if (typeof value === "string") {
+    return value;
+  }
+
+  return value.id;
+}
+
+function getStripeCustomerId(
+  customer: Stripe.Subscription["customer"]
+) {
+  if (typeof customer === "string") {
+    return customer;
+  }
+
+  if (
+    "deleted" in customer &&
+    customer.deleted
+  ) {
+    return null;
+  }
+
+  return customer.id;
+}
+
+function getStripeProductId(
+  product: Stripe.Price["product"]
+) {
+  if (typeof product === "string") {
+    return product;
+  }
+
+  if (
+    "deleted" in product &&
+    product.deleted
+  ) {
+    return null;
+  }
+
+  return product.id;
+}
+
+function getStripePriceData(
+  price: Stripe.Price
+): Stripe.SubscriptionCreateParams.Item.PriceData | null {
+  const productId =
+    getStripeProductId(
+      price.product
+    );
+
+  if (
+    !productId ||
+    !price.recurring
+  ) {
+    return null;
+  }
+
+  const priceData: Stripe.SubscriptionCreateParams.Item.PriceData =
+    {
+      currency: price.currency,
+      product: productId,
+      recurring: {
+        interval:
+          price.recurring.interval,
+        interval_count:
+          price.recurring
+            .interval_count,
+      },
+    };
+
+  if (price.unit_amount !== null) {
+    priceData.unit_amount =
+      price.unit_amount;
+  } else if (
+    price.unit_amount_decimal
+  ) {
+    priceData.unit_amount_decimal =
+      price.unit_amount_decimal;
+  } else {
+    return null;
+  }
+
+  if (price.tax_behavior) {
+    priceData.tax_behavior =
+      price.tax_behavior;
+  }
+
+  return priceData;
+}
+
+function getStripeSubscriptionItems(
+  subscription: Stripe.Subscription
+): Stripe.SubscriptionCreateParams.Item[] {
+  const subscriptionItems: Stripe.SubscriptionCreateParams.Item[] =
+    [];
+
+  for (const item of subscription.items
+    .data) {
+    const subscriptionItem: Stripe.SubscriptionCreateParams.Item =
+      {
+        quantity: item.quantity ?? 1,
+      };
+
+    if (item.price.active) {
+      subscriptionItem.price =
+        item.price.id;
+    } else {
+      const priceData =
+        getStripePriceData(
+          item.price
+        );
+
+      if (!priceData) {
+        return [];
+      }
+
+      subscriptionItem.price_data =
+        priceData;
+    }
+
+    subscriptionItems.push(
+      subscriptionItem
+    );
+  }
+
+  return subscriptionItems;
+}
+
+function getNextBillingDate(
+  subscription: Stripe.Subscription
+) {
+  const nextPeriodEnd =
+    subscription.items.data.reduce<
+      number | null
+    >((nextBillingDate, item) => {
+      if (
+        typeof item.current_period_end !==
+          "number" ||
+        item.current_period_end <= 0
+      ) {
+        return nextBillingDate;
+      }
+
+      if (
+        nextBillingDate === null ||
+        item.current_period_end <
+          nextBillingDate
+      ) {
+        return item.current_period_end;
+      }
+
+      return nextBillingDate;
+    }, null);
+
+  return nextPeriodEnd
+    ? new Date(nextPeriodEnd * 1000)
+    : null;
+}
+
+async function createReplacementSubscription(
+  invoiceId: string,
+  previousSubscription: Stripe.Subscription
+) {
+  const defaultPaymentMethod =
+    getStripeObjectId(
+      previousSubscription.default_payment_method
+    );
+
+  const defaultSource =
+    getStripeObjectId(
+      previousSubscription.default_source
+    );
+
+  const createParams: Stripe.SubscriptionCreateParams =
+    {
+      customer: getStripeCustomerId(
+        previousSubscription.customer
+      )!,
+
+      items:
+        getStripeSubscriptionItems(
+          previousSubscription
+        ),
+
+      metadata: {
+        ...previousSubscription.metadata,
+        invoiceId,
+        billingType: "RECURRING",
+        resumedFromSubscriptionId:
+          previousSubscription.id,
+      },
+
+      off_session: true,
+      payment_behavior:
+        "error_if_incomplete",
+    };
+
+  if (defaultPaymentMethod) {
+    createParams.default_payment_method =
+      defaultPaymentMethod;
+  }
+
+  if (defaultSource) {
+    createParams.default_source =
+      defaultSource;
+  }
+
+  return stripe.subscriptions.create(
+    createParams
+  );
+}
+
+async function cancelSubscriptionQuietly(
+  stripeSubscriptionId: string
+) {
+  try {
+    await stripe.subscriptions.cancel(
+      stripeSubscriptionId
+    );
+  } catch (error) {
+    console.error(
+      "Unable to roll back resumed Stripe subscription",
+      error
+    );
+  }
+}
+
+function isInactiveStripeProductOrPriceError(
+  error: unknown
+) {
+  if (
+    !error ||
+    typeof error !== "object"
+  ) {
+    return false;
+  }
+
+  const stripeError =
+    error as {
+      message?: unknown;
+      param?: unknown;
+      raw?: {
+        message?: unknown;
+        param?: unknown;
+      };
+    };
+
+  const message =
+    typeof stripeError.raw?.message ===
+    "string"
+      ? stripeError.raw.message
+      : typeof stripeError.message ===
+          "string"
+        ? stripeError.message
+        : "";
+
+  const param =
+    typeof stripeError.raw?.param ===
+    "string"
+      ? stripeError.raw.param
+      : typeof stripeError.param ===
+          "string"
+        ? stripeError.param
+        : "";
+
+  const normalizedMessage =
+    message.toLowerCase();
+
+  const normalizedParam =
+    param.toLowerCase();
+
+  const isInactive =
+    normalizedMessage.includes(
+      "inactive"
+    ) ||
+    normalizedMessage.includes(
+      "marked as inactive"
+    );
+
+  const isProductOrPrice =
+    normalizedMessage.includes(
+      "product"
+    ) ||
+    normalizedMessage.includes(
+      "price"
+    ) ||
+    normalizedParam.includes(
+      "product"
+    ) ||
+    normalizedParam.includes(
+      "price"
+    );
+
+  return (
+    isInactive && isProductOrPrice
+  );
 }
 
 export async function POST(
@@ -501,26 +806,255 @@ export async function PATCH(
       );
     }
 
-    if (
-      !isRecurringActive &&
-      invoice.isRecurringActive &&
-      invoice.stripeSubscriptionId
-    ) {
-      await stripe.subscriptions.cancel(
+    if (!isRecurringActive) {
+      if (
+        invoice.isRecurringActive &&
         invoice.stripeSubscriptionId
+      ) {
+        await stripe.subscriptions.cancel(
+          invoice.stripeSubscriptionId
+        );
+      }
+
+      const updatedInvoice =
+        await prisma.invoice.update({
+          where: {
+            id: invoiceId,
+          },
+
+          data: {
+            isRecurringActive: false,
+          },
+
+          include: {
+            user: true,
+          },
+        });
+
+      return NextResponse.json(
+        updatedInvoice
       );
     }
 
+    if (invoice.isRecurringActive) {
+      const updatedInvoice =
+        await prisma.invoice.update({
+          where: {
+            id: invoiceId,
+          },
+
+          data: {
+            isRecurringActive: true,
+          },
+
+          include: {
+            user: true,
+          },
+        });
+
+      return NextResponse.json(
+        updatedInvoice
+      );
+    }
+
+    if (!invoice.stripeSubscriptionId) {
+      const updatedInvoice =
+        await prisma.invoice.update({
+          where: {
+            id: invoiceId,
+          },
+
+          data: {
+            isRecurringActive: true,
+          },
+
+          include: {
+            user: true,
+          },
+        });
+
+      return NextResponse.json(
+        updatedInvoice
+      );
+    }
+
+    const previousSubscription =
+      await stripe.subscriptions.retrieve(
+        invoice.stripeSubscriptionId
+      );
+
+    if (
+      previousSubscription.status !==
+      "canceled"
+    ) {
+      const updatedInvoice =
+        await prisma.invoice.update({
+          where: {
+            id: invoiceId,
+          },
+
+          data: {
+            isRecurringActive: true,
+          },
+
+          include: {
+            user: true,
+          },
+        });
+
+      return NextResponse.json(
+        updatedInvoice
+      );
+    }
+
+    const customerId =
+      getStripeCustomerId(
+        previousSubscription.customer
+      );
+
+    if (!customerId) {
+      return NextResponse.json(
+        {
+          error:
+            "Unable to resume subscription because the Stripe customer is unavailable.",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+    const subscriptionItems =
+      getStripeSubscriptionItems(
+        previousSubscription
+      );
+
+    if (
+      subscriptionItems.length === 0
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Unable to resume subscription because the Stripe pricing is unavailable.",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+    let newSubscription;
+
+    try {
+      newSubscription =
+        await createReplacementSubscription(
+          invoice.id,
+          previousSubscription
+        );
+    } catch (error) {
+      if (
+        isInactiveStripeProductOrPriceError(
+          error
+        )
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "This subscription cannot be resumed because the original Stripe product or price is inactive. Reactivate it in Stripe or create a new recurring invoice.",
+          },
+          {
+            status: 400,
+          }
+        );
+      }
+
+      throw error;
+    }
+
+    try {
+      const updateResult =
+        await prisma.invoice.updateMany({
+          where: {
+            id: invoiceId,
+            isRecurringActive: false,
+            stripeSubscriptionId:
+              previousSubscription.id,
+          },
+
+          data: {
+            isRecurringActive: true,
+            stripeSubscriptionId:
+              newSubscription.id,
+            nextBillingDate:
+              getNextBillingDate(
+                newSubscription
+              ) ??
+              invoice.nextBillingDate ??
+              new Date(),
+          },
+        });
+
+      if (updateResult.count === 0) {
+        await cancelSubscriptionQuietly(
+          newSubscription.id
+        );
+
+        const currentInvoice =
+          await prisma.invoice.findUnique({
+            where: {
+              id: invoiceId,
+            },
+
+            include: {
+              user: true,
+            },
+          });
+
+        if (!currentInvoice) {
+          return NextResponse.json(
+            {
+              error:
+                "Invoice not found.",
+            },
+            {
+              status: 404,
+            }
+          );
+        }
+
+        return NextResponse.json(
+          currentInvoice
+        );
+      }
+    } catch (error) {
+      await cancelSubscriptionQuietly(
+        newSubscription.id
+      );
+
+      throw error;
+    }
+
     const updatedInvoice =
-      await prisma.invoice.update({
+      await prisma.invoice.findUnique({
         where: {
           id: invoiceId,
         },
 
-        data: {
-          isRecurringActive,
+        include: {
+          user: true,
         },
       });
+
+    if (!updatedInvoice) {
+      return NextResponse.json(
+        {
+          error: "Invoice not found.",
+        },
+        {
+          status: 404,
+        }
+      );
+    }
 
     return NextResponse.json(
       updatedInvoice
