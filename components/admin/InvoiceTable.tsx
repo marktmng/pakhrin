@@ -141,8 +141,16 @@ export default function InvoiceTable() {
     setOpen(true);
   };
 
-  const handleDisableRecurring =
-    async (invoiceId: string) => {
+  const handleRecurringStatusChange =
+    async (
+      invoiceId: string,
+      isRecurringActive: boolean
+    ) => {
+      const action =
+        isRecurringActive
+          ? "resume"
+          : "disable";
+
       try {
         setUpdatingInvoiceId(
           invoiceId
@@ -162,19 +170,20 @@ export default function InvoiceTable() {
               body: JSON.stringify({
                 invoiceId,
                 isRecurringActive:
-                  false,
+                  isRecurringActive,
               }),
             }
           );
 
+        const data =
+          await response.json();
+
         if (!response.ok) {
           throw new Error(
-            "Failed to disable recurring invoice"
+            data.error ||
+              `Failed to ${action} recurring invoice`
           );
         }
-
-        const updatedInvoice =
-          await response.json();
 
         setInvoices((current) =>
           current.map((invoice) =>
@@ -182,7 +191,10 @@ export default function InvoiceTable() {
               ? {
                   ...invoice,
                   isRecurringActive:
-                    updatedInvoice.isRecurringActive,
+                    data.isRecurringActive,
+                  nextBillingDate:
+                    data.nextBillingDate ??
+                    invoice.nextBillingDate,
                 }
               : invoice
           )
@@ -190,7 +202,9 @@ export default function InvoiceTable() {
       } catch (error) {
         console.error(error);
         alert(
-          "Unable to disable recurring invoice"
+          error instanceof Error
+            ? error.message
+            : `Unable to ${action} recurring invoice`
         );
       } finally {
         setUpdatingInvoiceId(null);
@@ -485,36 +499,39 @@ export default function InvoiceTable() {
                                 : "Inactive"}
                             </span>
 
-                            {invoice.isRecurringActive && (
-                              <button
-                                onClick={() =>
-                                  handleDisableRecurring(
-                                    invoice.id
-                                  )
-                                }
-                                disabled={
-                                  updatingInvoiceId ===
-                                  invoice.id
-                                }
-                                className="
-                                  rounded-full
-                                  border
-                                  border-white/10
-                                  px-3
-                                  py-1
-                                  text-xs
-                                  text-white
-                                  transition
-                                  hover:bg-white/5
-                                  disabled:opacity-50
-                                "
-                              >
-                                {updatingInvoiceId ===
+                            <button
+                              onClick={() =>
+                                handleRecurringStatusChange(
+                                  invoice.id,
+                                  !invoice.isRecurringActive
+                                )
+                              }
+                              disabled={
+                                updatingInvoiceId ===
                                 invoice.id
+                              }
+                              className="
+                                rounded-full
+                                border
+                                border-white/10
+                                px-3
+                                py-1
+                                text-xs
+                                text-white
+                                transition
+                                hover:bg-white/5
+                                disabled:opacity-50
+                              "
+                            >
+                              {updatingInvoiceId ===
+                              invoice.id
+                                ? invoice.isRecurringActive
                                   ? "Disabling..."
-                                  : "Disable"}
-                              </button>
-                            )}
+                                  : "Resuming..."
+                                : invoice.isRecurringActive
+                                  ? "Disable"
+                                  : "Resume"}
+                            </button>
                           </div>
                         ) : (
                           <p className="mt-1 text-white/40">
@@ -712,35 +729,39 @@ export default function InvoiceTable() {
                                 : "Inactive"}
                             </span>
 
-                            {invoice.isRecurringActive && (
-                              <button
-                                onClick={() =>
-                                  handleDisableRecurring(
-                                    invoice.id
-                                  )
-                                }
-                                disabled={
-                                  updatingInvoiceId ===
-                                  invoice.id
-                                }
-                                className="
-                                  rounded-full
-                                  border
-                                  border-white/10
-                                  px-3
-                                  py-1
-                                  text-xs
-                                  text-white
-                                  transition
-                                  hover:bg-white/5
-                                "
-                              >
-                                {updatingInvoiceId ===
+                            <button
+                              onClick={() =>
+                                handleRecurringStatusChange(
+                                  invoice.id,
+                                  !invoice.isRecurringActive
+                                )
+                              }
+                              disabled={
+                                updatingInvoiceId ===
                                 invoice.id
+                              }
+                              className="
+                                rounded-full
+                                border
+                                border-white/10
+                                px-3
+                                py-1
+                                text-xs
+                                text-white
+                                transition
+                                hover:bg-white/5
+                                disabled:opacity-50
+                              "
+                            >
+                              {updatingInvoiceId ===
+                              invoice.id
+                                ? invoice.isRecurringActive
                                   ? "Disabling..."
-                                  : "Disable"}
-                              </button>
-                            )}
+                                  : "Resuming..."
+                                : invoice.isRecurringActive
+                                  ? "Disable"
+                                  : "Resume"}
+                            </button>
                           </div>
                         ) : (
                           <span className="text-white/40">
