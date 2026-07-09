@@ -12,78 +12,159 @@ type FormData = {
   description: string;
 };
 
+type FormErrors = {
+  phone?: string;
+  email?: string;
+};
+
 export default function GetStarted() {
-const [form, setForm] =
-            useState<FormData>({
-              firstName: "",
-              lastName: "",
-              phone: "",
-              email: "",
-              description: "",
-            });
+  const [form, setForm] = useState<FormData>({
+    firstName: "",
+    lastName: "",
+    phone: "",
+    email: "",
+    description: "",
+  });
 
-          const [loading, setLoading] =
-            useState(false);
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
 
-          const [success, setSuccess] =
-            useState(false);
+  // International phone number regex - supports country codes and various formats
+  // Matches: +1 234 567 8900, 123-456-7890, (123) 456-7890, +44 20 7946 0958, etc.
+  const phoneRegex = /^(\+\d{1,3}[-.\s]?)?\(?\d{1,4}\)?[-.\s]?\d{1,4}[-.\s]?\d{1,9}$/;
 
-        const handleChange = (
-          e: React.ChangeEvent<
-            HTMLInputElement | HTMLTextAreaElement
-          >
-        ) => {
-          const { name, value } = e.target;
+  // Email regex
+  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
-          setForm((prev) => ({
-            ...prev,
-            [name]: value,
-          }));
-        };
+  // Character validation regexes - prevent invalid characters during typing
+  const phoneCharRegex = /^[\+\d\s\(\)\-\.]*$/;
+  const emailCharRegex = /^[a-zA-Z0-9._%+-@]*$/;
 
-        const handleSubmit = async (
-        e: React.FormEvent
-      ) => {
-        e.preventDefault();
+  const validateField = (name: string, value: string): string | undefined => {
+    if (name === "phone" && value) {
+      // Remove all whitespace and check if it's empty
+      const trimmed = value.replace(/\s/g, '');
+      if (trimmed === '') {
+        return "Please enter a valid phone number";
+      }
+      if (!phoneRegex.test(value)) {
+        return "Please enter a valid phone number (e.g., +1 234 567 8900)";
+      }
+    }
+    if (name === "email" && value) {
+      if (!emailRegex.test(value)) {
+        return "Please enter a valid email address";
+      }
+    }
+    return undefined;
+  };
 
-        try {
-          setLoading(true);
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
 
-          const response =
-            await fetch("/api/contact", {
-              method: "POST",
+    // Prevent invalid characters from being typed
+    if (name === "phone") {
+      // Only allow valid phone characters
+      if (!phoneCharRegex.test(value) && value !== "") {
+        return;
+      }
+      // Limit phone number length to prevent excessive input
+      if (value.length > 20) {
+        return;
+      }
+    }
 
-              headers: {
-                "Content-Type":
-                  "application/json",
-              },
+    if (name === "email") {
+      // Only allow valid email characters
+      if (!emailCharRegex.test(value) && value !== "") {
+        return;
+      }
+      // Limit email length
+      if (value.length > 100) {
+        return;
+      }
+    }
 
-              body: JSON.stringify(form),
-            });
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
 
-          if (!response.ok) {
-            throw new Error();
-          }
+    // Clear error when user starts typing
+    if (errors[name as keyof FormErrors]) {
+      setErrors((prev) => ({
+        ...prev,
+        [name]: undefined,
+      }));
+    }
+  };
 
-          setSuccess(true);
+  const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    if (name === "phone" || name === "email") {
+      const error = validateField(name, value);
+      if (error) {
+        setErrors((prev) => ({
+          ...prev,
+          [name]: error,
+        }));
+      }
+    }
+  };
 
-          setForm({
-            firstName: "",
-            lastName: "",
-            phone: "",
-            email: "",
-            description: "",
-          });
-        } catch (error) {
-          console.error(error);
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
 
-          alert(
-            "Unable to submit inquiry."
-          );
-        } finally {
-          setLoading(false);
-        }
-      };
+    // Validate all fields before submission
+    const newErrors: FormErrors = {};
+    const phoneError = validateField("phone", form.phone);
+    const emailError = validateField("email", form.email);
+
+    if (phoneError) newErrors.phone = phoneError;
+    if (emailError) newErrors.email = emailError;
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(form),
+      });
+
+      if (!response.ok) {
+        throw new Error();
+      }
+
+      setSuccess(true);
+
+      setForm({
+        firstName: "",
+        lastName: "",
+        phone: "",
+        email: "",
+        description: "",
+      });
+
+      // Reset success message after 5 seconds
+      setTimeout(() => {
+        setSuccess(false);
+      }, 5000);
+    } catch (error) {
+      console.error(error);
+      alert("Unable to submit inquiry.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <section className="relative overflow-hidden bg-[#b88a2f] px-6 py-24 text-[#191814] md:px-10 lg:px-20 lg:py-32">
@@ -263,25 +344,49 @@ const [form, setForm] =
                       className="h-14 rounded-2xl border border-[#191814]/10 bg-white/[0.06] px-5 text-sm outline-none transition-all duration-300 placeholder:text-[#191814]/35 focus:border-[#191814]/20 focus:bg-white/[0.10]"
                     />
 
-                    <input
-                      type="text"
-                      name="phone"
-                      placeholder="Phone Number"
-                      value={form.phone}
-                      onChange={handleChange}
-                      required
-                      className="h-14 rounded-2xl border border-[#191814]/10 bg-white/[0.06] px-5 text-sm outline-none transition-all duration-300 placeholder:text-[#191814]/35 focus:border-[#191814]/20 focus:bg-white/[0.10]"
-                    />
+                    <div className="relative">
+                      <input
+                        type="text"
+                        name="phone"
+                        placeholder="Phone Number (e.g., +1 234 567 8900)"
+                        value={form.phone}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        required
+                        className={`h-14 w-full rounded-2xl border px-5 text-sm outline-none transition-all duration-300 placeholder:text-[#191814]/35 focus:bg-white/[0.10] ${
+                          errors.phone
+                            ? "border-red-500/50 bg-red-500/5 focus:border-red-500/50"
+                            : "border-[#191814]/10 bg-white/[0.06] focus:border-[#191814]/20"
+                        }`}
+                      />
+                      {errors.phone && (
+                        <p className="mt-1.5 text-xs text-red-500">
+                          {errors.phone}
+                        </p>
+                      )}
+                    </div>
 
-                    <input
-                      type="email"
-                      name="email"
-                      placeholder="Email Address"
-                      value={form.email}
-                      onChange={handleChange}
-                      required
-                      className="h-14 rounded-2xl border border-[#191814]/10 bg-white/[0.06] px-5 text-sm outline-none transition-all duration-300 placeholder:text-[#191814]/35 focus:border-[#191814]/20 focus:bg-white/[0.10]"
-                    />
+                    <div className="relative">
+                      <input
+                        type="email"
+                        name="email"
+                        placeholder="Email Address"
+                        value={form.email}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        required
+                        className={`h-14 w-full rounded-2xl border px-5 text-sm outline-none transition-all duration-300 placeholder:text-[#191814]/35 focus:bg-white/[0.10] ${
+                          errors.email
+                            ? "border-red-500/50 bg-red-500/5 focus:border-red-500/50"
+                            : "border-[#191814]/10 bg-white/[0.06] focus:border-[#191814]/20"
+                        }`}
+                      />
+                      {errors.email && (
+                        <p className="mt-1.5 text-xs text-red-500">
+                          {errors.email}
+                        </p>
+                      )}
+                    </div>
                   </div>
 
                   {/* TEXTAREA */}
@@ -322,25 +427,16 @@ const [form, setForm] =
                         ? "Submitting..."
                         : "Start Your Project"}
                     </span>
-                    {success && (
-                      <div
-                        className="
-                          rounded-2xl
-                          border
-                          border-green-600/20
-                          bg-green-600/10
-                          p-4
-                          text-sm
-                          text-green-800
-                        "
-                      >
-                        Inquiry submitted successfully.
-                        Our team will contact you soon.
-                      </div>
-                    )}
 
                     <ArrowUpRight className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:rotate-45" />
                   </motion.button>
+
+                  {/* SUCCESS MESSAGE */}
+                  {success && (
+                    <div className="rounded-2xl border border-green-600/20 bg-green-600/10 p-4 text-sm text-green-800">
+                      Inquiry submitted successfully. Our team will contact you soon.
+                    </div>
+                  )}
                 </form>
               </div>
             </div>
