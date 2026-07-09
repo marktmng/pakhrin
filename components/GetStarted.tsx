@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowUpRight, Clock, Globe, Shield, Sparkles, Zap } from "lucide-react";
 import { useState } from "react";
 
 type FormData = {
@@ -30,26 +30,19 @@ export default function GetStarted() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  // International phone number regex - supports country codes and various formats
-  // Matches: +1 234 567 8900, 123-456-7890, (123) 456-7890, +44 20 7946 0958, etc.
   const phoneRegex = /^(\+\d{1,3}[-.\s]?)?\(?\d{1,4}\)?[-.\s]?\d{1,4}[-.\s]?\d{1,9}$/;
-
-  // Email regex
   const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-
-  // Character validation regexes - prevent invalid characters during typing
   const phoneCharRegex = /^[\+\d\s\(\)\-\.]*$/;
   const emailCharRegex = /^[a-zA-Z0-9._%+-@]*$/;
 
   const validateField = (name: string, value: string): string | undefined => {
     if (name === "phone" && value) {
-      // Remove all whitespace and check if it's empty
       const trimmed = value.replace(/\s/g, '');
       if (trimmed === '') {
         return "Please enter a valid phone number";
       }
       if (!phoneRegex.test(value)) {
-        return "Please enter a valid phone number (e.g., +1 234 567 8900)";
+        return "Please enter a valid phone number";
       }
     }
     if (name === "email" && value) {
@@ -63,27 +56,14 @@ export default function GetStarted() {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
 
-    // Prevent invalid characters from being typed
     if (name === "phone") {
-      // Only allow valid phone characters
-      if (!phoneCharRegex.test(value) && value !== "") {
-        return;
-      }
-      // Limit phone number length to prevent excessive input
-      if (value.length > 20) {
-        return;
-      }
+      if (!phoneCharRegex.test(value) && value !== "") return;
+      if (value.length > 20) return;
     }
 
     if (name === "email") {
-      // Only allow valid email characters
-      if (!emailCharRegex.test(value) && value !== "") {
-        return;
-      }
-      // Limit email length
-      if (value.length > 100) {
-        return;
-      }
+      if (!emailCharRegex.test(value) && value !== "") return;
+      if (value.length > 100) return;
     }
 
     setForm((prev) => ({
@@ -91,7 +71,6 @@ export default function GetStarted() {
       [name]: value,
     }));
 
-    // Clear error when user starts typing
     if (errors[name as keyof FormErrors]) {
       setErrors((prev) => ({
         ...prev,
@@ -116,7 +95,6 @@ export default function GetStarted() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Validate all fields before submission
     const newErrors: FormErrors = {};
     const phoneError = validateField("phone", form.phone);
     const emailError = validateField("email", form.email);
@@ -154,7 +132,6 @@ export default function GetStarted() {
         description: "",
       });
 
-      // Reset success message after 5 seconds
       setTimeout(() => {
         setSuccess(false);
       }, 5000);
@@ -166,225 +143,228 @@ export default function GetStarted() {
     }
   };
 
+  const fadeInUp = {
+    initial: { opacity: 0, y: 30 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.7, ease: "easeOut" }
+  };
+
+  const staggerContainer = {
+    animate: {
+      transition: {
+        staggerChildren: 0.1
+      }
+    }
+  };
+
   return (
-    <section className="relative overflow-hidden bg-[#b88a2f] px-6 py-24 text-[#191814] md:px-10 lg:px-20 lg:py-32">
-      {/* ATMOSPHERE */}
-      <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.05),transparent_35%,rgba(0,0,0,0.06))]" />
+    <section className="relative min-h-screen overflow-hidden bg-[#b88a2f] px-4 py-20 text-[#191814] md:px-8 lg:px-16 lg:py-28">
+      {/* AMBIENT BACKGROUND */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.08),transparent_60%)]" />
+      
+      <div className="absolute left-[-20%] top-[-20%] h-[60%] w-[60%] rounded-full bg-[#f4d27d]/10 blur-[120px] md:blur-[160px]" />
+      
+      <div className="absolute bottom-[-20%] right-[-20%] h-[50%] w-[50%] rounded-full bg-[#7d5a14]/8 blur-[120px] md:blur-[160px]" />
 
-      <div className="absolute left-[-12rem] top-[-10rem] h-[34rem] w-[34rem] rounded-full bg-[#f4d27d]/15 blur-[160px]" />
-
-      <div className="absolute bottom-[-12rem] right-[-10rem] h-[32rem] w-[32rem] rounded-full bg-[#7d5a14]/10 blur-[180px]" />
-
-      {/* GRID */}
-      <div className="absolute inset-0 opacity-[0.04]">
+      {/* SUBTLE GRID */}
+      <div className="absolute inset-0 opacity-[0.03]">
         <div
           className="h-full w-full"
           style={{
             backgroundImage: `
-              linear-gradient(rgba(25,24,20,0.14) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(25,24,20,0.14) 1px, transparent 1px)
+              linear-gradient(rgba(25,24,20,0.1) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(25,24,20,0.1) 1px, transparent 1px)
             `,
-            backgroundSize: "72px 72px",
+            backgroundSize: "64px 64px",
           }}
         />
       </div>
 
-      {/* FLOATING ORBIT */}
-      <motion.div
-        animate={{
-          rotate: 360,
-        }}
-        transition={{
-          duration: 30,
-          repeat: Infinity,
-          ease: "linear",
-        }}
-        className="pointer-events-none fixed right-[-10rem] top-1/2 z-0 -translate-y-1/2"
-      >
-        <div className="relative flex h-[24rem] w-[24rem] items-center justify-center rounded-full border border-[#191814]/[0.06] md:h-[34rem] md:w-[34rem] lg:h-[42rem] lg:w-[42rem]">
-          <div className="absolute h-[70%] w-[70%] rounded-full border border-[#191814]/[0.05]" />
-
-          <div className="absolute h-[40%] w-[40%] rounded-full border border-[#191814]/[0.04]" />
-
+      <div className="relative z-10 mx-auto max-w-6xl">
+        <div className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:gap-16">
+          {/* LEFT - Content */}
           <motion.div
-            animate={{
-              scale: [1, 1.08, 1],
-            }}
-            transition={{
-              duration: 6,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-            className="h-6 w-6 rounded-full bg-[#191814]/20 blur-[1px] md:h-10 md:w-10"
-          />
-        </div>
-      </motion.div>
-
-      <div className="relative z-10 mx-auto max-w-7xl">
-        <div className="grid gap-20 lg:grid-cols-[1fr_0.8fr] lg:gap-28">
-          {/* LEFT */}
-          <motion.div
-            initial={{
-              opacity: 0,
-              y: 40,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-            }}
-            transition={{
-              duration: 1,
-              ease: "easeOut",
-            }}
-            className="max-w-4xl"
+            initial="initial"
+            animate="animate"
+            variants={staggerContainer}
+            className="flex flex-col justify-center"
           >
-            {/* LABEL */}
-            <div className="mb-8 inline-flex items-center gap-3 rounded-full border border-[#191814]/10 bg-white/10 px-5 py-2 backdrop-blur-xl">
-              <Sparkles className="h-4 w-4" />
-
-              <span className="text-[10px] uppercase tracking-[0.35em] text-[#191814]/70 md:text-xs">
-                START A PROJECT
+            {/* BADGE */}
+            <motion.div
+              variants={fadeInUp}
+              className="mb-8 inline-flex w-fit items-center gap-2.5 rounded-full border border-[#191814]/8 bg-white/10 px-5 py-2 backdrop-blur-sm md:mb-10"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-[#191814]/60" />
+              <span className="text-[10px] uppercase tracking-[0.3em] text-[#191814]/50 md:text-xs">
+                Start Your Digital Journey
               </span>
-            </div>
+            </motion.div>
 
-            {/* TITLE */}
-            <h1 className="text-5xl font-semibold leading-[0.88] tracking-[-0.05em] md:text-7xl lg:text-[7.5rem]">
-              Build
+            {/* HEADLINE - Made bigger */}
+            <motion.h1
+              variants={fadeInUp}
+              className="text-5xl font-light leading-[1.05] tracking-[-0.02em] md:text-6xl lg:text-7xl"
+            >
+              <span className="font-medium">Digital Products</span>
               <br />
-              Something
+              <span className="text-[#191814]/70">Designed for</span>
               <br />
-              Meaningful.
-            </h1>
+              <span className="relative">
+                <span className="relative z-10 font-medium">Growth</span>
+                <motion.span
+                  initial={{ width: 0 }}
+                  animate={{ width: "100%" }}
+                  transition={{ duration: 1, delay: 0.5 }}
+                  className="absolute bottom-0 left-0 h-[2px] bg-[#191814]/20"
+                />
+              </span>
+            </motion.h1>
 
-            {/* DESCRIPTION */}
-            <p className="mt-10 max-w-2xl text-base leading-relaxed text-[#191814]/72 md:text-xl">
-              We design and engineer modern digital systems focused on clarity,
-              scalability, and long-term product quality.
-            </p>
+            {/* DESCRIPTION - Made bigger */}
+            <motion.p
+              variants={fadeInUp}
+              className="mt-8 max-w-md text-base leading-relaxed text-[#191814]/60 md:text-lg"
+            >
+              Websites, ecommerce platforms, cloud solutions and custom software 
+              designed to scale your business. Share your vision and we'll respond 
+              within 24 hours.
+            </motion.p>
 
-            {/* MINIMAL DETAILS */}
-            <div className="mt-16 space-y-5 border-l border-[#191814]/10 pl-6">
+            {/* FEATURES */}
+            <motion.div
+              variants={fadeInUp}
+              className="mt-12 grid grid-cols-2 gap-3 md:gap-4"
+            >
               {[
-                "Scalable modern architecture",
-                "Premium user experiences",
-                "Thoughtful engineering systems",
+                { icon: Shield, label: "Free Consultation" },
+                { icon: Clock, label: "24hr Response" },
+                { icon: Globe, label: "Global Expertise" },
+                { icon: Zap, label: "No Obligation" },
               ].map((item, index) => (
                 <motion.div
                   key={index}
-                  initial={{ opacity: 0, x: -20 }}
+                  initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                  className="flex items-center gap-4"
+                  transition={{ delay: 0.3 + index * 0.08 }}
+                  className="flex items-center gap-3 rounded-xl border border-[#191814]/6 bg-white/5 px-4 py-3 backdrop-blur-sm"
                 >
-                  <div className="h-2 w-2 rounded-full bg-[#191814]" />
-
-                  <p className="text-sm tracking-wide text-[#191814]/75 md:text-base">
-                    {item}
-                  </p>
+                  <item.icon className="h-4 w-4 text-[#191814]/40" />
+                  <span className="text-xs font-medium tracking-wide text-[#191814]/60 md:text-sm">
+                    {item.label}
+                  </span>
                 </motion.div>
               ))}
-            </div>
+            </motion.div>
+
+            {/* TRUST LINE */}
+            <motion.div
+              variants={fadeInUp}
+              className="mt-10 flex items-center gap-5 border-t border-[#191814]/6 pt-8"
+            >
+              <div className="flex -space-x-2">
+                {[1, 2, 3].map((i) => (
+                  <div
+                    key={i}
+                    className="h-8 w-8 rounded-full border-2 border-[#b88a2f] bg-[#191814]/10"
+                  />
+                ))}
+              </div>
+              <span className="text-xs text-[#191814]/40 md:text-sm">
+                Trusted by businesses worldwide
+              </span>
+            </motion.div>
           </motion.div>
 
-          {/* FORM */}
+          {/* RIGHT - Form */}
           <motion.div
-            initial={{
-              opacity: 0,
-              y: 50,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-            }}
-            transition={{
-              duration: 1,
-              delay: 0.1,
-            }}
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
             className="relative"
           >
-            {/* FORM CONTAINER */}
-            <div className="relative overflow-hidden rounded-[2.5rem] border border-[#191814]/10 bg-white/[0.08] p-6 shadow-[0_20px_80px_rgba(0,0,0,0.12)] backdrop-blur-2xl md:p-10">
-              {/* LIGHT */}
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.16),transparent_45%)]" />
+            {/* GLASS CARD */}
+            <div className="relative overflow-hidden rounded-3xl border border-[#191814]/8 bg-white/[0.06] p-8 shadow-[0_30px_80px_rgba(0,0,0,0.08)] backdrop-blur-2xl md:p-10">
+              {/* LIGHT REFLECTION */}
+              <div className="absolute -right-20 -top-20 h-40 w-40 rounded-full bg-white/5 blur-2xl" />
+              <div className="absolute -bottom-20 -left-20 h-40 w-40 rounded-full bg-white/5 blur-2xl" />
 
               <div className="relative z-10">
-                <div className="mb-10">
-                  <p className="mb-4 text-xs uppercase tracking-[0.35em] text-[#191814]/45">
-                    PROJECT DETAILS
+                {/* FORM HEADER */}
+                <div className="mb-8 md:mb-10">
+                  <p className="text-[10px] uppercase tracking-[0.3em] text-[#191814]/30 md:text-xs">
+                    Project Details
                   </p>
-
-                  <h2 className="text-3xl font-semibold leading-tight md:text-4xl">
-                    Tell us what you&apos;re building.
+                  <h2 className="mt-2 text-2xl font-semibold md:text-3xl">
+                    Let's create something <br className="hidden sm:block" />
+                    <span className="text-[#191814]/60">remarkable together</span>
                   </h2>
                 </div>
 
-                <form
-                  onSubmit={handleSubmit}
-                  className="space-y-5"
-                >
-                  {/* INPUTS */}
-                  <div className="grid gap-5 md:grid-cols-2">
-                    <input
-                      type="text"
-                      name="firstName"
-                      placeholder="First Name"
-                      value={form.firstName}
-                      onChange={handleChange}
-                      required
-                      className="h-14 rounded-2xl border border-[#191814]/10 bg-white/[0.06] px-5 text-sm outline-none transition-all duration-300 placeholder:text-[#191814]/35 focus:border-[#191814]/20 focus:bg-white/[0.10]"
-                    />
+                <form onSubmit={handleSubmit} className="space-y-4 md:space-y-5">
+                  {/* NAME ROW */}
+                  <div className="grid grid-cols-2 gap-3 md:gap-4">
+                    <div>
+                      <input
+                        type="text"
+                        name="firstName"
+                        placeholder="First Name"
+                        value={form.firstName}
+                        onChange={handleChange}
+                        required
+                        className="h-12 w-full rounded-xl border border-[#191814]/8 bg-white/[0.04] px-4 text-sm outline-none transition-all duration-300 placeholder:text-[#191814]/25 focus:border-[#191814]/20 focus:bg-white/[0.08] md:h-14"
+                      />
+                    </div>
+                    <div>
+                      <input
+                        type="text"
+                        name="lastName"
+                        placeholder="Last Name"
+                        value={form.lastName}
+                        onChange={handleChange}
+                        required
+                        className="h-12 w-full rounded-xl border border-[#191814]/8 bg-white/[0.04] px-4 text-sm outline-none transition-all duration-300 placeholder:text-[#191814]/25 focus:border-[#191814]/20 focus:bg-white/[0.08] md:h-14"
+                      />
+                    </div>
+                  </div>
 
-                    <input
-                      type="text"
-                      name="lastName"
-                      placeholder="Last Name"
-                      value={form.lastName}
-                      onChange={handleChange}
-                      required
-                      className="h-14 rounded-2xl border border-[#191814]/10 bg-white/[0.06] px-5 text-sm outline-none transition-all duration-300 placeholder:text-[#191814]/35 focus:border-[#191814]/20 focus:bg-white/[0.10]"
-                    />
-
+                  {/* CONTACT ROW */}
+                  <div className="grid grid-cols-2 gap-3 md:gap-4">
                     <div className="relative">
                       <input
                         type="text"
                         name="phone"
-                        placeholder="Phone Number (e.g., +1 234 567 8900)"
+                        placeholder="Phone"
                         value={form.phone}
                         onChange={handleChange}
                         onBlur={handleBlur}
                         required
-                        className={`h-14 w-full rounded-2xl border px-5 text-sm outline-none transition-all duration-300 placeholder:text-[#191814]/35 focus:bg-white/[0.10] ${
+                        className={`h-12 w-full rounded-xl border px-4 text-sm outline-none transition-all duration-300 placeholder:text-[#191814]/25 focus:bg-white/[0.08] md:h-14 ${
                           errors.phone
-                            ? "border-red-500/50 bg-red-500/5 focus:border-red-500/50"
-                            : "border-[#191814]/10 bg-white/[0.06] focus:border-[#191814]/20"
+                            ? "border-red-500/30 bg-red-500/5 focus:border-red-500/40"
+                            : "border-[#191814]/8 bg-white/[0.04] focus:border-[#191814]/20"
                         }`}
                       />
                       {errors.phone && (
-                        <p className="mt-1.5 text-xs text-red-500">
-                          {errors.phone}
-                        </p>
+                        <p className="mt-1 text-[10px] text-red-500">{errors.phone}</p>
                       )}
                     </div>
-
                     <div className="relative">
                       <input
                         type="email"
                         name="email"
-                        placeholder="Email Address"
+                        placeholder="Email"
                         value={form.email}
                         onChange={handleChange}
                         onBlur={handleBlur}
                         required
-                        className={`h-14 w-full rounded-2xl border px-5 text-sm outline-none transition-all duration-300 placeholder:text-[#191814]/35 focus:bg-white/[0.10] ${
+                        className={`h-12 w-full rounded-xl border px-4 text-sm outline-none transition-all duration-300 placeholder:text-[#191814]/25 focus:bg-white/[0.08] md:h-14 ${
                           errors.email
-                            ? "border-red-500/50 bg-red-500/5 focus:border-red-500/50"
-                            : "border-[#191814]/10 bg-white/[0.06] focus:border-[#191814]/20"
+                            ? "border-red-500/30 bg-red-500/5 focus:border-red-500/40"
+                            : "border-[#191814]/8 bg-white/[0.04] focus:border-[#191814]/20"
                         }`}
                       />
                       {errors.email && (
-                        <p className="mt-1.5 text-xs text-red-500">
-                          {errors.email}
-                        </p>
+                        <p className="mt-1 text-[10px] text-red-500">{errors.email}</p>
                       )}
                     </div>
                   </div>
@@ -394,52 +374,59 @@ export default function GetStarted() {
                     name="description"
                     value={form.description}
                     onChange={handleChange}
-                    rows={7}
+                    rows={4}
                     required
-                    placeholder="Tell us about your project, goals, or ideas..."
-                    className="w-full rounded-[2rem] border border-[#191814]/10 bg-white/[0.06] px-5 py-5 text-sm leading-relaxed outline-none transition-all duration-300 placeholder:text-[#191814]/35 focus:border-[#191814]/20 focus:bg-white/[0.10]"
+                    placeholder="Tell us about your business, project goals, timeline, or any ideas you already have..."
+                    className="h-28 w-full rounded-xl border border-[#191814]/8 bg-white/[0.04] px-4 py-3.5 text-sm leading-relaxed outline-none transition-all duration-300 placeholder:text-[#191814]/25 focus:border-[#191814]/20 focus:bg-white/[0.08] md:h-32"
                   />
 
-                  {/* BUTTON */}
+                  {/* SUBMIT */}
                   <motion.button
-                    whileHover={{
-                      scale: 1.02,
-                    }}
-                    whileTap={{
-                      scale: 0.98,
-                    }}
+                    whileHover={{ scale: 1.01 }}
+                    whileTap={{ scale: 0.98 }}
                     type="submit"
-                    className="group relative inline-flex w-full items-center justify-center gap-4 overflow-hidden rounded-full border border-[#191814]/10 bg-[#191814] px-8 py-5 text-sm uppercase tracking-[0.28em] text-[#b88a2f] transition-all duration-300 hover:bg-[#c08f31] hover:text-[#191814] hover:shadow-[0_0_50px_rgba(184,138,47,0.25)]"
+                    className="group relative inline-flex w-full items-center justify-center gap-3 overflow-hidden rounded-xl bg-[#191814] py-4 text-sm font-medium uppercase tracking-[0.2em] text-[#b88a2f] transition-all duration-300 hover:bg-[#c08f31] hover:text-[#191814] hover:shadow-[0_0_60px_rgba(184,138,47,0.15)] md:py-5"
                   >
-                    {/* SHINE */}
                     <motion.div
                       initial={{ x: "-120%" }}
                       whileHover={{ x: "120%" }}
-                      transition={{
-                        duration: 1.1,
-                        ease: "easeOut",
-                      }}
-                      className="absolute inset-y-0 w-[35%] rotate-12 bg-gradient-to-r from-transparent via-white/20 to-transparent blur-xl"
+                      transition={{ duration: 0.8, ease: "easeOut" }}
+                      className="absolute inset-y-0 w-[30%] rotate-12 bg-gradient-to-r from-transparent via-white/15 to-transparent blur-xl"
                     />
-
                     <span className="relative z-10">
-                      {loading
-                        ? "Submitting..."
-                        : "Start Your Project"}
+                      {loading ? "Submitting..." : "Send Inquiry"}
                     </span>
-
                     <ArrowUpRight className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:rotate-45" />
                   </motion.button>
 
-                  {/* SUCCESS MESSAGE */}
+                  {/* SUCCESS */}
                   {success && (
-                    <div className="rounded-2xl border border-green-600/20 bg-green-600/10 p-4 text-sm text-green-800">
-                      Inquiry submitted successfully. Our team will contact you soon.
-                    </div>
+                    <motion.div
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="rounded-xl border border-green-600/15 bg-green-600/8 p-3.5 text-center text-sm text-green-700"
+                    >
+                      Thank you for contacting Pakhreen. We'll respond within 24 hours.
+                    </motion.div>
                   )}
                 </form>
               </div>
             </div>
+
+            {/* DECORATIVE ELEMENT */}
+            <motion.div
+              animate={{
+                rotate: 360,
+              }}
+              transition={{
+                duration: 40,
+                repeat: Infinity,
+                ease: "linear",
+              }}
+              className="pointer-events-none absolute -right-28 -top-28 h-56 w-56 rounded-full border border-[#191814]/5 md:-right-36 md:-top-36 md:h-72 md:w-72"
+            >
+              <div className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-[#191814]/10" />
+            </motion.div>
           </motion.div>
         </div>
       </div>
