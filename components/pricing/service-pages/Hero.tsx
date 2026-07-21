@@ -3,16 +3,14 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Sparkles } from "lucide-react";
 import Link from "next/link";
-import * as Icons from "lucide-react";
 import { Service } from "../data/Services";
+import { ServiceIcon } from "../service-icons";
 
 interface HeroProps {
   service: Service;
 }
 
 export default function Hero({ service }: HeroProps) {
-  const IconComponent = (Icons as any)[service.icon] || Icons.Code2;
-
   return (
     <section className="relative min-h-[70vh] overflow-hidden bg-[#0a0a0a] px-6 py-28 md:px-14 lg:px-24">
       {/* Premium Gold Lighting */}
@@ -66,7 +64,10 @@ export default function Hero({ service }: HeroProps) {
               className="mb-6 flex items-center gap-4"
             >
               <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#B5892D]/20 bg-[#B5892D]/10">
-                <IconComponent className="h-8 w-8 text-[#B5892D]" />
+                <ServiceIcon
+                  icon={service.icon}
+                  className="h-8 w-8 text-[#B5892D]"
+                />
               </div>
               <span className="text-sm tracking-[0.3em] text-[#B5892D]/50 uppercase">
                 {service.id}

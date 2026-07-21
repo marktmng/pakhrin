@@ -226,7 +226,7 @@ export default function GetStarted() {
               className="mt-8 max-w-md text-base leading-relaxed text-[#191814]/60 md:text-lg"
             >
               Websites, ecommerce platforms, cloud solutions and custom software 
-              designed to scale your business. Share your vision and we'll respond 
+              designed to scale your business. Share your vision and we&apos;ll respond
               within 24 hours.
             </motion.p>
 
@@ -295,7 +295,7 @@ export default function GetStarted() {
                     Project Details
                   </p>
                   <h2 className="mt-2 text-2xl font-semibold md:text-3xl">
-                    Let's create something <br className="hidden sm:block" />
+                    Let&apos;s create something <br className="hidden sm:block" />
                     <span className="text-[#191814]/60">remarkable together</span>
                   </h2>
                 </div>
@@ -406,7 +406,7 @@ export default function GetStarted() {
                       animate={{ opacity: 1, y: 0 }}
                       className="rounded-xl border border-green-600/15 bg-green-600/8 p-3.5 text-center text-sm text-green-700"
                     >
-                      Thank you for contacting Pakhreen. We'll respond within 24 hours.
+                      Thank you for contacting Pakhreen. We&apos;ll respond within 24 hours.
                     </motion.div>
                   )}
                 </form>

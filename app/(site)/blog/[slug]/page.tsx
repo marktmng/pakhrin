@@ -1,7 +1,10 @@
 import "./blog.css";
 
 import { prisma } from "@/lib/prisma";
+import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 
 import {
   ArrowLeft,
@@ -17,17 +20,66 @@ type Props = {
   }>;
 };
 
+const getBlogBySlug = cache(async (slug: string) => {
+  return prisma.blog.findUnique({
+    where: {
+      slug,
+    },
+  });
+});
+
+export async function generateMetadata({
+  params,
+}: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const blog = await getBlogBySlug(slug);
+
+  if (!blog) {
+    return {
+      title: "Article Not Found",
+    };
+  }
+
+  const description =
+    blog.excerpt ||
+    "Insights from Pakhreen on software, design, and digital systems.";
+
+  return {
+    title: blog.title,
+    description,
+    openGraph: {
+      type: "article",
+      title: blog.title,
+      description,
+      publishedTime:
+        blog.createdAt?.toISOString(),
+      images: blog.coverImage
+        ? [
+            {
+              url: blog.coverImage,
+              alt: blog.title,
+            },
+          ]
+        : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: blog.title,
+      description,
+      images: blog.coverImage
+        ? [blog.coverImage]
+        : undefined,
+    },
+  };
+}
+
 export default async function BlogDetail({
   params,
 }: Props) {
   const { slug } = await params;
 
   const blog =
-    await prisma.blog.findUnique({
-      where: {
-        slug,
-      },
-    });
+    await getBlogBySlug(slug);
 
   if (!blog) {
     notFound();
@@ -234,10 +286,12 @@ export default async function BlogDetail({
               {/* IMAGE OVERLAY */}
               <div className="absolute inset-0 z-10 bg-gradient-to-b from-transparent via-transparent to-black/30" />
 
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src={blog.coverImage}
                 alt={blog.title}
+                width={1600}
+                height={900}
+                sizes="(min-width: 1280px) 1024px, (min-width: 768px) 90vw, 100vw"
                 className="
                   max-h-[720px]
                   w-full

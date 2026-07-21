@@ -1,14 +1,25 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
-
-import RichTextEditor from "@/components/RichTextEditor";
 
 import {
   ImagePlus,
   LoaderCircle,
 } from "lucide-react";
+
+const RichTextEditor = dynamic(
+  () => import("@/components/RichTextEditor"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="min-h-[350px] rounded-[28px] border border-white/10 bg-white/[0.03] p-6 text-sm text-white/50 md:min-h-[500px]">
+        Loading editor...
+      </div>
+    ),
+  }
+);
 
 type FormData = {
   title: string;

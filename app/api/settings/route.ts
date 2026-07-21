@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 
@@ -36,6 +37,10 @@ export async function PUT(request: Request) {
         tiktok: body.tiktok,
       },
     });
+
+  revalidateTag("site-settings", {
+    expire: 0,
+  });
 
   return NextResponse.json(settings);
 }
