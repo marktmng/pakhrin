@@ -1,52 +1,33 @@
 "use client";
 
-import { motion } from "framer-motion";
-import {
-    ArrowRight,
-    Cloud,
-    Code2,
-    Palette,
-    ShoppingBag,
-} from "lucide-react";
+import { motion, type Variants } from "framer-motion";
+import * as Icons from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { services } from "./data/Services";
 
-const services = [
-  {
-    title: "Software Development",
-    label: "SOFTWARE",
-    price: "$8,000+",
-    icon: Code2,
-    description:
-      "Custom web applications, portals and business systems built for scale.",
-  },
+const containerVariants: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1
+    }
+  }
+};
 
-  {
-    title: "Cloud & DevOps",
-    label: "CLOUD",
-    price: "$120–180/hr",
-    icon: Cloud,
-    description:
-      "Cloud infrastructure, CI/CD pipelines and deployment automation.",
-  },
-
-  {
-    title: "E-Commerce Solutions",
-    label: "ECOMMERCE",
-    price: "$4,000+",
-    icon: ShoppingBag,
-    description:
-      "Shopify stores and ecommerce platforms focused on growth and conversions.",
-  },
-
-  {
-    title: "Web & Digital Design",
-    label: "DESIGN",
-    price: "$1,500+",
-    icon: Palette,
-    description:
-      "Premium UI/UX, branding systems and digital experiences.",
-  },
-];
+const cardVariants: Variants = {
+  hidden: { opacity: 0, y: 40, filter: "blur(8px)" },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: "blur(0px)",
+    transition: {
+      duration: 0.8,
+      ease: [0.25, 0.1, 0.25, 1]
+    }
+  }
+};
 
 export default function ServicePricing() {
   return (
@@ -61,93 +42,115 @@ export default function ServicePricing() {
         </h2>
 
         <p className="mx-auto mt-6 max-w-3xl text-lg text-white/50">
-          Flexible pricing designed for
-          businesses, startups and enterprise
+          Flexible pricing designed for businesses, startups and enterprise
           organizations.
         </p>
       </div>
 
-      <div className="mt-16 grid gap-8 md:grid-cols-2">
+      <motion.div
+        variants={containerVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true }}
+        className="mt-16 grid gap-8 md:grid-cols-2 lg:grid-cols-3"
+      >
         {services.map((service, index) => {
-          const Icon = service.icon;
+          const IconComponent = (Icons as any)[service.icon] || Icons.Code2;
 
           return (
-            <motion.div
-              key={service.title}
-              initial={{
-                opacity: 0,
-                y: 40,
-              }}
-              whileInView={{
-                opacity: 1,
-                y: 0,
-              }}
-              viewport={{ once: true }}
-              transition={{
-                delay: index * 0.1,
-              }}
-              className="
-                group
-                relative
-                overflow-hidden
-                rounded-[2rem]
-                border
-                border-[#B5892D]/10
-                bg-white/[0.03]
-                p-10
-                transition-all
-                duration-500
-                hover:-translate-y-2
-                hover:border-[#B5892D]/40
-              "
-            >
-              <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#B5892D]/10 blur-3xl" />
+            <Link href={service.href} key={service.id}>
+              <motion.div
+                variants={cardVariants}
+                whileHover={{ y: -8, scale: 1.02 }}
+                className="
+                  group
+                  relative
+                  overflow-hidden
+                  rounded-[2rem]
+                  border
+                  border-[#B5892D]/10
+                  bg-white/[0.03]
+                  p-8
+                  backdrop-blur-xl
+                  transition-all
+                  duration-500
+                  hover:border-[#B5892D]/40
+                  hover:shadow-[0_20px_60px_rgba(184,138,47,0.08)]
+                  cursor-pointer
+                "
+              >
+                {/* Premium Glow */}
+                <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#B5892D]/10 blur-3xl transition-opacity duration-500 group-hover:opacity-100 opacity-0" />
+                <div className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 bg-[radial-gradient(circle_at_top_left,rgba(184,138,47,0.08),transparent_60%)]" />
 
-              <div className="relative">
-                <div className="mb-8 flex items-center justify-between">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#B5892D]/10">
-                    <Icon
-                      size={28}
-                      className="text-[#B5892D]"
-                    />
+                <div className="relative z-10">
+                  <div className="mb-6 flex items-center justify-between">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#B5892D]/10 border border-[#B5892D]/20">
+                      <IconComponent
+                        size={26}
+                        className="text-[#B5892D]"
+                      />
+                    </div>
+
+                    <span className="text-[10px] tracking-[0.35em] text-[#B5892D]/50 uppercase">
+                      {service.id.split('-')[0]}
+                    </span>
                   </div>
 
-                  <span className="text-[11px] tracking-[0.35em] text-[#B5892D]/60">
-                    {service.label}
-                  </span>
-                </div>
+                  <h3 className="text-2xl font-semibold text-white">
+                    {service.title}
+                  </h3>
 
-                <h3 className="text-3xl font-semibold text-white">
-                  {service.title}
-                </h3>
-
-                <p className="mt-4 text-white/50">
-                  {service.description}
-                </p>
-
-                <div className="mt-10">
-                  <p className="text-xs uppercase tracking-[0.3em] text-white/30">
-                    Starting Investment
+                  <p className="mt-3 text-sm text-white/50 leading-relaxed">
+                    {service.description}
                   </p>
 
-                  <h4 className="mt-2 text-5xl font-semibold text-[#B5892D]">
-                    {service.price}
-                  </h4>
+                  <div className="mt-6">
+                    <p className="text-[10px] uppercase tracking-[0.3em] text-white/30">
+                      Starting Investment
+                    </p>
+
+                    <h4 className="mt-1.5 text-3xl font-semibold text-[#B5892D]">
+                      {service.price}
+                    </h4>
+                    
+                    {service.priceRange && (
+                      <p className="text-xs text-white/30 mt-1">
+                        {service.priceRange}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Features Preview */}
+                  <div className="mt-6 space-y-1.5">
+                    {service.features.slice(0, 3).map((feature, idx) => (
+                      <div key={idx} className="flex items-center gap-2 text-xs text-white/40">
+                        <div className="h-1 w-1 rounded-full bg-[#B5892D]" />
+                        {feature}
+                      </div>
+                    ))}
+                    {service.features.length > 3 && (
+                      <div className="text-xs text-white/30">
+                        +{service.features.length - 3} more features
+                      </div>
+                    )}
+                  </div>
+
+                  <motion.div
+                    whileHover={{ x: 4 }}
+                    transition={{ type: "spring", stiffness: 250 }}
+                    className="mt-6 inline-flex items-center gap-3 text-sm uppercase tracking-[0.25em] text-[#B5892D] transition-all duration-300 group-hover:text-[#f4d27d]"
+                  >
+                    {service.buttonText}
+
+                    <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-1" />
+                  </motion.div>
                 </div>
-
-                <Link
-                  href="/get-started"
-                  className="mt-8 inline-flex items-center gap-3 text-sm uppercase tracking-[0.25em] text-[#B5892D]"
-                >
-                  Request Quote
-
-                  <ArrowRight size={15} />
-                </Link>
-              </div>
-            </motion.div>
+              </motion.div>
+            </Link>
           );
         })}
-      </div>
+      </motion.div>
     </div>
   );
 }

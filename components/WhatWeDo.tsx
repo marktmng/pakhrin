@@ -12,10 +12,12 @@ import {
 
 import {
   ArrowRight,
+  Bot,
   Cloud,
   Code2,
   Palette,
   ShoppingBag,
+  Smartphone,
   Sparkles,
   X,
 } from "lucide-react";
@@ -26,87 +28,121 @@ const services = [
   {
     title: "Software Development",
     icon: Code2,
-
     description:
-      "Custom software solutions engineered for scalability, performance, and long-term growth.",
-
+      "Custom software, web applications and business systems engineered for performance, security and long term scalability.",
     modalDescription:
-      "We design and develop modern software systems tailored to business operations, digital products, and customer experiences. Every solution is built with performance, scalability, and maintainability in mind.",
-
+      "We build custom software tailored to your business goals using modern technologies and scalable architectures. Whether you need an internal platform, SaaS product or enterprise system, every solution is engineered for performance, security and long term growth.",
     features: [
       "Custom Web Applications",
-      "Frontend & Backend Engineering",
-      "SaaS Product Development",
-      "API Integrations",
-      "Database Architecture",
+      "SaaS Platforms",
+      "REST API Development",
+      "Backend Systems",
+      "Database Design",
       "Performance Optimization",
     ],
+    price: "From NZ$8,000",
+    buttonText: "Request Quote",
+    href: "/services/software-development",
   },
-
+  {
+    title: "Mobile App Development",
+    icon: Smartphone,
+    description:
+      "Native and cross platform mobile applications for iOS and Android designed for exceptional user experiences.",
+    modalDescription:
+      "We develop premium mobile applications that help businesses engage customers, streamline operations and launch new digital products. Every application is optimized for performance, security and scalability.",
+    features: [
+      "iOS Development",
+      "Android Development",
+      "React Native",
+      "Push Notifications",
+      "Authentication",
+      "App Store Deployment",
+    ],
+    price: "From NZ$8,000",
+    buttonText: "View Mobile Pricing",
+    href: "/services/mobile-app-development",
+  },
+  {
+    title: "AI Automation",
+    icon: Bot,
+    description:
+      "AI powered workflow automation that eliminates repetitive work and helps businesses operate more efficiently.",
+    modalDescription:
+      "Transform repetitive business processes using AI powered automation. We integrate Make.com, n8n, OpenAI and business systems to automate tasks, improve productivity and reduce operational costs.",
+    features: [
+      "AI Workflow Automation",
+      "Make.com",
+      "n8n",
+      "OpenAI Integration",
+      "CRM Automation",
+      "API Integration",
+    ],
+    price: "From NZ$1,500",
+    buttonText: "Explore AI Automation",
+    href: "/services/ai-automation",
+  },
   {
     title: "Cloud & DevOps",
     icon: Cloud,
-
     description:
-      "Scalable cloud infrastructure and deployment systems for modern digital operations.",
-
+      "Reliable cloud infrastructure, deployment pipelines and DevOps solutions for modern applications.",
     modalDescription:
-      "Our cloud and DevOps solutions are designed to improve reliability, deployment efficiency, scalability, and infrastructure management for growing businesses and digital platforms.",
-
+      "Our cloud infrastructure and DevOps services improve scalability, reliability and deployment efficiency using modern cloud platforms and automation tools.",
     features: [
-      "Cloud Infrastructure Setup",
+      "Cloud Infrastructure",
       "CI/CD Pipelines",
-      "Docker & Containerization",
+      "Docker",
       "Deployment Automation",
+      "Monitoring",
       "Server Optimization",
-      "Monitoring & Maintenance",
     ],
+    price: "NZ$120–180/hr",
+    buttonText: "Request Quote",
+    href: "/services/cloud-devops",
   },
-
   {
     title: "E-Commerce Solutions",
     icon: ShoppingBag,
-
     description:
-      "High-performing ecommerce experiences focused on growth, branding, and conversions.",
-
+      "Scalable ecommerce platforms designed to increase sales and deliver exceptional customer experiences.",
     modalDescription:
-      "We create ecommerce platforms and digital storefronts that combine seamless user experiences with modern design and scalable functionality to support long-term business growth.",
-
+      "We create high performance ecommerce platforms that combine premium design, secure payments and scalable architecture to support business growth.",
     features: [
-      "Shopify Development",
-      "Custom Ecommerce Systems",
+      "Shopify",
+      "Custom Ecommerce",
+      "Stripe Integration",
       "Store Optimization",
-      "Payment Integrations",
-      "Conversion-Focused Design",
-      "Mobile Commerce Experience",
+      "Checkout Experience",
+      "Inventory Systems",
     ],
+    price: "From NZ$4,000",
+    buttonText: "Request Quote",
+    href: "/services/ecommerce-solutions",
   },
-
   {
     title: "Web & Digital Design",
     icon: Palette,
-
     description:
-      "Premium UI/UX and digital design systems crafted for modern brands.",
-
+      "Premium UI/UX design and digital experiences crafted for modern brands.",
     modalDescription:
-      "Our design process focuses on creating visually refined and intuitive digital experiences that strengthen brand identity and improve user engagement across every interaction.",
-
+      "Beautiful digital experiences designed to strengthen your brand, improve usability and create memorable customer interactions across every device.",
     features: [
       "UI/UX Design",
-      "Brand Identity Systems",
       "Web Design",
+      "Brand Identity",
       "Design Systems",
-      "Motion & Interaction Design",
-      "Digital Asset Creation",
+      "Motion Design",
+      "Marketing Assets",
     ],
+    price: "From NZ$1,500",
+    buttonText: "Request Quote",
+    href: "/services/web-digital-design",
   },
 ];
 
 const container: Variants = {
   hidden: {},
-
   show: {
     transition: {
       staggerChildren: 0.12,
@@ -120,12 +156,10 @@ const item: Variants = {
     y: 80,
     filter: "blur(12px)",
   },
-
   show: {
     opacity: 1,
     y: 0,
     filter: "blur(0px)",
-
     transition: {
       duration: 0.9,
       ease: "easeOut",
@@ -393,7 +427,7 @@ export default function WhatWeBuild() {
                       }}
                       className="mt-10 flex items-center gap-3 text-sm uppercase tracking-[0.28em] text-[#191814]"
                     >
-                      Explore Service
+                      {service.buttonText}
 
                       <ArrowRight className="h-4 w-4" />
                     </motion.div>
@@ -406,40 +440,40 @@ export default function WhatWeBuild() {
       </section>
 
       {/* MODAL */}
-<AnimatePresence>
-  {activeService && (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.3 }}
-      className="fixed inset-0 z-[120] overflow-y-auto bg-black/70 backdrop-blur-xl"
-      onClick={() => setActiveService(null)}
-    >
-      {/* CONTAINER */}
-      <div className="flex min-h-screen items-start justify-center p-3 sm:p-6 lg:items-center">
-        <motion.div
-          initial={{
-            opacity: 0,
-            scale: 0.94,
-            y: 40,
-          }}
-          animate={{
-            opacity: 1,
-            scale: 1,
-            y: 0,
-          }}
-          exit={{
-            opacity: 0,
-            scale: 0.94,
-            y: 30,
-          }}
-          transition={{
-            duration: 0.45,
-            ease: "easeOut",
-          }}
-          onClick={(e) => e.stopPropagation()}
-          className="
+      <AnimatePresence>
+        {activeService && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="fixed inset-0 z-[120] overflow-y-auto bg-black/70 backdrop-blur-xl"
+            onClick={() => setActiveService(null)}
+          >
+            {/* CONTAINER */}
+            <div className="flex min-h-screen items-start justify-center p-3 sm:p-6 lg:items-center">
+              <motion.div
+                initial={{
+                  opacity: 0,
+                  scale: 0.94,
+                  y: 40,
+                }}
+                animate={{
+                  opacity: 1,
+                  scale: 1,
+                  y: 0,
+                }}
+                exit={{
+                  opacity: 0,
+                  scale: 0.94,
+                  y: 30,
+                }}
+                transition={{
+                  duration: 0.45,
+                  ease: "easeOut",
+                }}
+                onClick={(e) => e.stopPropagation()}
+                className="
             relative
             w-full
             max-w-4xl
@@ -450,32 +484,32 @@ export default function WhatWeBuild() {
             bg-[#b88a2f]
             shadow-[0_40px_120px_rgba(0,0,0,0.35)]
           "
-        >
-          {/* PREMIUM LIGHT */}
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.20),transparent_35%)]" />
+              >
+                {/* PREMIUM LIGHT */}
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.20),transparent_35%)]" />
 
-          <div className="absolute bottom-[-10rem] right-[-10rem] h-[22rem] w-[22rem] rounded-full bg-[#7d5a14]/20 blur-[120px]" />
+                <div className="absolute bottom-[-10rem] right-[-10rem] h-[22rem] w-[22rem] rounded-full bg-[#7d5a14]/20 blur-[120px]" />
 
-          {/* GRID */}
-          <div className="absolute inset-0 opacity-[0.05]">
-            <div
-              className="h-full w-full"
-              style={{
-                backgroundImage: `
+                {/* GRID */}
+                <div className="absolute inset-0 opacity-[0.05]">
+                  <div
+                    className="h-full w-full"
+                    style={{
+                      backgroundImage: `
                   linear-gradient(rgba(25,24,20,0.18) 1px, transparent 1px),
                   linear-gradient(90deg, rgba(25,24,20,0.18) 1px, transparent 1px)
                 `,
-                backgroundSize: "60px 60px",
-              }}
-            />
-          </div>
+                      backgroundSize: "60px 60px",
+                    }}
+                  />
+                </div>
 
-          {/* CONTENT */}
-          <div className="relative z-10 p-5 sm:p-8 lg:p-14">
-            {/* CLOSE */}
-            <button
-              onClick={() => setActiveService(null)}
-              className="
+                {/* CONTENT */}
+                <div className="relative z-10 p-5 sm:p-8 lg:p-14">
+                  {/* CLOSE */}
+                  <button
+                    onClick={() => setActiveService(null)}
+                    className="
                 absolute
                 right-4
                 top-4
@@ -496,22 +530,22 @@ export default function WhatWeBuild() {
                 hover:rotate-90
                 hover:bg-white/25
               "
-            >
-              <X size={18} />
-            </button>
+                  >
+                    <X size={18} />
+                  </button>
 
-            {/* HEADER */}
-            <div className="mb-8 sm:mb-10">
-              <div className="mb-5 inline-flex items-center gap-3 rounded-full border border-[#191814]/10 bg-white/15 px-4 py-2 backdrop-blur-xl">
-                <Sparkles className="h-4 w-4 text-[#191814]" />
+                  {/* HEADER */}
+                  <div className="mb-8 sm:mb-10">
+                    <div className="mb-5 inline-flex items-center gap-3 rounded-full border border-[#191814]/10 bg-white/15 px-4 py-2 backdrop-blur-xl">
+                      <Sparkles className="h-4 w-4 text-[#191814]" />
 
-                <span className="text-[10px] uppercase tracking-[0.35em] text-[#191814]/70 sm:text-xs">
-                  SERVICE OVERVIEW
-                </span>
-              </div>
+                      <span className="text-[10px] uppercase tracking-[0.35em] text-[#191814]/70 sm:text-xs">
+                        SERVICE OVERVIEW
+                      </span>
+                    </div>
 
-              <h2
-                className="
+                    <h2
+                      className="
                   pr-10
                   text-4xl
                   font-semibold
@@ -521,14 +555,14 @@ export default function WhatWeBuild() {
                   sm:text-5xl
                   md:text-6xl
                 "
-              >
-                {activeService.title}
-              </h2>
-            </div>
+                    >
+                      {activeService.title}
+                    </h2>
+                  </div>
 
-            {/* DESCRIPTION */}
-            <p
-              className="
+                  {/* DESCRIPTION */}
+                  <p
+                    className="
                 max-w-3xl
                 text-sm
                 leading-relaxed
@@ -536,30 +570,45 @@ export default function WhatWeBuild() {
                 sm:text-base
                 md:text-lg
               "
-            >
-              {activeService.modalDescription}
-            </p>
+                  >
+                    {activeService.modalDescription}
+                  </p>
 
-            {/* FEATURES */}
-            <div className="mt-10 grid gap-4 sm:grid-cols-2">
-              {activeService.features.map((feature, index) => (
-                <motion.div
-                  key={index}
-                  initial={{
-                    opacity: 0,
-                    y: 20,
-                  }}
-                  animate={{
-                    opacity: 1,
-                    y: 0,
-                  }}
-                  transition={{
-                    delay: index * 0.05,
-                  }}
-                  whileHover={{
-                    y: -4,
-                  }}
-                  className="
+                  {/* PRICING - PREMIUM GLASS CARD */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.1 }}
+                    className="mt-8 overflow-hidden rounded-2xl border border-[#191814]/10 bg-[linear-gradient(135deg,rgba(255,255,255,0.18),rgba(255,255,255,0.06))] p-6 backdrop-blur-xl"
+                  >
+                    <p className="text-[10px] uppercase tracking-[0.35em] text-[#191814]/45 sm:text-xs">
+                      Starting Investment
+                    </p>
+                    <p className="mt-1 text-3xl font-semibold tracking-tight text-[#191814] sm:text-4xl">
+                      {activeService.price}
+                    </p>
+                  </motion.div>
+
+                  {/* FEATURES */}
+                  <div className="mt-10 grid gap-4 sm:grid-cols-2">
+                    {activeService.features.map((feature, index) => (
+                      <motion.div
+                        key={index}
+                        initial={{
+                          opacity: 0,
+                          y: 20,
+                        }}
+                        animate={{
+                          opacity: 1,
+                          y: 0,
+                        }}
+                        transition={{
+                          delay: index * 0.05,
+                        }}
+                        whileHover={{
+                          y: -4,
+                        }}
+                        className="
                     group
                     relative
                     overflow-hidden
@@ -574,37 +623,39 @@ export default function WhatWeBuild() {
                     hover:border-[#191814]/20
                     hover:bg-white/20
                   "
-                >
-                  <div className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.25),transparent_60%)]" />
+                      >
+                        <div className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.25),transparent_60%)]" />
 
-                  <div className="relative z-10 flex items-center gap-4">
-                    <div className="h-2.5 w-2.5 rounded-full bg-[#191814]" />
+                        <div className="relative z-10 flex items-center gap-4">
+                          <div className="h-2.5 w-2.5 rounded-full bg-[#191814]" />
 
-                    <span className="text-sm tracking-wide text-[#191814]/80 sm:text-base">
-                      {feature}
-                    </span>
+                          <span className="text-sm tracking-wide text-[#191814]/80 sm:text-base">
+                            {feature}
+                          </span>
+                        </div>
+                      </motion.div>
+                    ))}
                   </div>
-                </motion.div>
-              ))}
-            </div>
 
-            {/* FOOTER */}
-            <div className="mt-12 border-t border-[#191814]/10 pt-6">
-              <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-                <div>
-                  <p className="text-[10px] uppercase tracking-[0.35em] text-[#191814]/45 sm:text-xs">
-                    ENGINEERED FOR SCALE
-                  </p>
+                  {/* FOOTER */}
+                  <div className="mt-12 border-t border-[#191814]/10 pt-6">
+                    <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                      <div>
+                        <p className="text-[10px] uppercase tracking-[0.35em] text-[#191814]/45 sm:text-xs">
+                          Why Choose Pakhreen
+                        </p>
 
-                  <p className="mt-2 max-w-xl text-sm text-[#191814]/65 sm:text-base">
-                    Built with modern infrastructure, performance,
-                    and long-term maintainability in mind.
-                  </p>
-                </div>
+                        <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm text-[#191814]/65 sm:text-base">
+                          <span>• Modern Technologies</span>
+                          <span>• Scalable Architecture</span>
+                          <span>• Premium Design</span>
+                          <span>• Dedicated Support</span>
+                        </div>
+                      </div>
 
-                <a
-                  href="/get-started"
-                  className="
+                      <a
+                        href="/get-started"
+                        className="
                     group
                     inline-flex
                     w-full
@@ -627,19 +678,19 @@ export default function WhatWeBuild() {
                     hover:bg-black
                     sm:w-auto
                   "
-                >
-                  Start Project
+                      >
+                        Start Your Project
 
-                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </a>
-              </div>
+                        <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
             </div>
-          </div>
-        </motion.div>
-      </div>
-    </motion.div>
-  )}
-</AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }
