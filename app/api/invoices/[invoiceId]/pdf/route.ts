@@ -99,7 +99,6 @@ export async function GET(
     const darkGray = rgb(0.3, 0.3, 0.3);
     const primaryColor = rgb(0.098, 0.094, 0.078); // #191814
     const accentColor = rgb(0.2, 0.6, 0.2); // Green
-    const accentLight = rgb(0.15, 0.5, 0.15); // Darker green for contrast
 
     let y = 800;
 
@@ -222,7 +221,7 @@ export async function GET(
 
     // Right Column - Invoice Details
     const rightX = 350;
-    let rightY = y + 40;
+    const rightY = y + 40;
 
     // Invoice details in a clean table-like format
     const detailItems = [

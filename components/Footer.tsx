@@ -4,8 +4,6 @@ import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
-import { useEffect, useState } from "react";
-
 type PublicSettings = {
   linkedin?: string | null;
   instagram?: string | null;
@@ -13,56 +11,11 @@ type PublicSettings = {
   youtube?: string | null;
 };
 
-function Footer() {
-
-  const [settings, setSettings] =
-  useState<PublicSettings | null>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function loadSettings() {
-      try {
-        const response =
-    await fetch(
-      "/api/settings/public",
-      {
-        signal: controller.signal,
-      }
-      );
-
-        if (!response.ok) {
-          console.error(
-            `Settings API failed: ${response.status}`
-            );
-
-              return;
-            }
-
-            const data =
-              await response.json();
-
-              if (!controller.signal.aborted) {
-                setSettings(data);
-              }
-            } catch (error) {
-            if (
-              error instanceof DOMException &&
-              error.name === "AbortError"
-            ) {
-              return;
-            }
-
-            console.error(error);
-      }
-    }
-
-    loadSettings();
-
-    return () => {
-      controller.abort();
-    };
-  }, []);
+function Footer({
+  settings,
+}: {
+  settings?: PublicSettings | null;
+}) {
 
   return (
     <footer className="relative w-full overflow-hidden bg-[#EFDAAD] text-[#0E120E]">

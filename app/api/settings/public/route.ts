@@ -1,22 +1,10 @@
-import { prisma } from "@/lib/prisma";
+import { getPublicSiteSettings } from "@/lib/site-settings";
 import { NextResponse } from "next/server";
 
 export async function GET() {
-  const start = Date.now();
-
   try {
     const settings =
-      await prisma.siteSettings.findUnique({
-        where: {
-          id: 1,
-        },
-      });
-
-    console.log(
-      "Settings query took:",
-      Date.now() - start,
-      "ms"
-    );
+      await getPublicSiteSettings();
 
     return NextResponse.json(
       settings ?? {}

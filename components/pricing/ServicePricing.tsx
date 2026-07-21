@@ -1,10 +1,10 @@
 "use client";
 
 import { motion, type Variants } from "framer-motion";
-import * as Icons from "lucide-react";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { services } from "./data/Services";
+import { ServiceIcon } from "./service-icons";
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -54,10 +54,7 @@ export default function ServicePricing() {
         viewport={{ once: true }}
         className="mt-16 grid gap-8 md:grid-cols-2 lg:grid-cols-3"
       >
-        {services.map((service, index) => {
-          const IconComponent = (Icons as any)[service.icon] || Icons.Code2;
-
-          return (
+        {services.map((service) => (
             <Link href={service.href} key={service.id}>
               <motion.div
                 variants={cardVariants}
@@ -86,7 +83,8 @@ export default function ServicePricing() {
                 <div className="relative z-10">
                   <div className="mb-6 flex items-center justify-between">
                     <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#B5892D]/10 border border-[#B5892D]/20">
-                      <IconComponent
+                      <ServiceIcon
+                        icon={service.icon}
                         size={26}
                         className="text-[#B5892D]"
                       />
@@ -148,8 +146,7 @@ export default function ServicePricing() {
                 </div>
               </motion.div>
             </Link>
-          );
-        })}
+          ))}
       </motion.div>
     </div>
   );

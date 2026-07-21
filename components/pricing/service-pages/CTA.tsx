@@ -30,7 +30,7 @@ export default function CTA() {
             </h2>
 
             <p className="mx-auto mt-4 max-w-2xl text-base text-white/50">
-              Let's create something exceptional together. Get in touch today
+              Let&apos;s create something exceptional together. Get in touch today
               and start your journey.
             </p>
 
