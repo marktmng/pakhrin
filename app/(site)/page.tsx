@@ -46,6 +46,16 @@ const coreValues = [
   },
 ];
 
+// Brief service tags for the hero - subtle indicators
+const serviceTags = [
+  "Software",
+  "Mobile",
+  "AI",
+  "Cloud",
+  "E-Commerce",
+  "Design"
+];
+
 export default function Home() {
   const heroRef = useRef(null);
 
@@ -120,6 +130,32 @@ export default function Home() {
               design.
             </motion.p>
 
+            {/* Service Tags - Subtle indicators */}
+            <motion.div
+              initial={{
+                opacity: 0,
+                y: 20,
+              }}
+              animate={{
+                opacity: 1,
+                y: 0,
+              }}
+              transition={{
+                delay: 1.2,
+                duration: 0.8,
+              }}
+              className="mt-6 flex flex-wrap gap-2"
+            >
+              {serviceTags.map((tag, index) => (
+                <span
+                  key={index}
+                  className="text-xs px-3 py-1 border border-[#B68A2D]/20 text-[#B68A2D]/60 tracking-[0.15em] uppercase"
+                >
+                  {tag}
+                </span>
+              ))}
+            </motion.div>
+
             <motion.div
               initial={{
                 opacity: 0,
@@ -183,117 +219,114 @@ export default function Home() {
       </motion.section>
 
       {/* VIDEO BANNER */}
-        <section className="relative w-full h-[70vh] md:h-[92vh] overflow-hidden bg-[#0E120E]">
+      <section className="relative w-full h-[70vh] md:h-[92vh] overflow-hidden bg-[#0E120E]">
+        {/* VIDEO */}
+        <video
+          src="https://pub-eab1a46333574948b55182f6d86cdd87.r2.dev/hero-video/pakhreen-video.mp4"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          className="
+            absolute
+            inset-0
+            w-full
+            h-full
+            object-cover
+          "
+        />
 
-          {/* VIDEO */}
-          <video
-            src="https://pub-eab1a46333574948b55182f6d86cdd87.r2.dev/hero-video/pakhreen-video.mp4"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            className="
-              absolute
-              inset-0
-              w-full
-              h-full
-              object-cover
-            "
-          />
+        {/* DARK OVERLAY */}
+        <div
+          className="
+            absolute
+            inset-0
+            bg-black/25
+          "
+        />
 
-          {/* DARK OVERLAY */}
-          <div
-            className="
-              absolute
-              inset-0
-              bg-black/25
-            "
-          />
+        {/* CINEMATIC GRADIENT */}
+        <div
+          className="
+            absolute
+            inset-0
+            bg-[linear-gradient(to_bottom,rgba(14,18,14,0.15),rgba(14,18,14,0.45))]
+          "
+        />
 
-          {/* CINEMATIC GRADIENT */}
-          <div
-            className="
-              absolute
-              inset-0
-              bg-[linear-gradient(to_bottom,rgba(14,18,14,0.15),rgba(14,18,14,0.45))]
-            "
-          />
+        {/* GLOW */}
+        <div
+          className="
+            absolute
+            top-[-20%]
+            left-[-10%]
+            w-[600px]
+            h-[600px]
+            bg-[#B68A2D]/10
+            blur-[140px]
+            rounded-full
+          "
+        />
 
-          {/* GLOW */}
-          <div
-            className="
-              absolute
-              top-[-20%]
-              left-[-10%]
-              w-[600px]
-              h-[600px]
-              bg-[#B68A2D]/10
-              blur-[140px]
-              rounded-full
-            "
-          />
+        {/* BOTTOM FADE */}
+        <div
+          className="
+            absolute
+            bottom-0
+            left-0
+            w-full
+            h-40
+            bg-gradient-to-t
+            from-[#0E120E]
+            to-transparent
+          "
+        />
 
-          {/* BOTTOM FADE */}
-          <div
-            className="
-              absolute
-              bottom-0
-              left-0
-              w-full
-              h-40
-              bg-gradient-to-t
-              from-[#0E120E]
-              to-transparent
-            "
-          />
+        {/* CONTENT */}
+        <div
+          className="
+            relative
+            z-10
+            h-full
+            flex
+            items-end
+            px-6
+            md:px-20
+            pb-14
+            md:pb-20
+          "
+        >
+          <div className="max-w-3xl">
+            <p
+              className="
+                uppercase
+                tracking-[0.3em]
+                text-[#EFDAAD]/70
+                text-xs
+                mb-5
+              "
+            >
+              Pakhreen Visual Experience
+            </p>
 
-          {/* CONTENT */}
-          <div
-            className="
-              relative
-              z-10
-              h-full
-              flex
-              items-end
-              px-6
-              md:px-20
-              pb-14
-              md:pb-20
-            "
-          >
-
-            <div className="max-w-3xl">
-
-              <p
-                className="
-                  uppercase
-                  tracking-[0.3em]
-                  text-[#EFDAAD]/70
-                  text-xs
-                  mb-5
-                "
-              >
-                Pakhreen Visual Experience
-              </p>
-
-              <h2
-                className="
-                  text-[#EFDAAD]
-                  text-4xl
-                  md:text-7xl
-                  font-semibold
-                  leading-[0.95]
-                  tracking-[-0.04em]
-                "
-              >
-                Engineering
-                cinematic digital
-                experiences.
-              </h2>
-            </div>
+            <h2
+              className="
+                text-[#EFDAAD]
+                text-4xl
+                md:text-7xl
+                font-semibold
+                leading-[0.95]
+                tracking-[-0.04em]
+              "
+            >
+              Engineering
+              cinematic digital
+              experiences.
+            </h2>
           </div>
-        </section>
+        </div>
+      </section>
 
       {/* VALUES */}
       <motion.section
