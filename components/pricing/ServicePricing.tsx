@@ -1,12 +1,12 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import * as Icons from "lucide-react";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { services } from "./data/Services";
 
-const containerVariants = {
+const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
@@ -16,7 +16,7 @@ const containerVariants = {
   }
 };
 
-const cardVariants = {
+const cardVariants: Variants = {
   hidden: { opacity: 0, y: 40, filter: "blur(8px)" },
   visible: {
     opacity: 1,
@@ -24,7 +24,7 @@ const cardVariants = {
     filter: "blur(0px)",
     transition: {
       duration: 0.8,
-      ease: [0.25, 0.1, 0.25, 1] // Use array instead of string
+      ease: [0.25, 0.1, 0.25, 1]
     }
   }
 };
