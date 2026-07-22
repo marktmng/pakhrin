@@ -45,16 +45,6 @@ export default function CTA() {
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </motion.button>
               </Link>
-
-              <Link href="/contact">
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="inline-flex items-center gap-3 rounded-full border border-[#B5892D]/30 bg-transparent px-8 py-4 text-sm font-medium text-white transition-all duration-300 hover:border-[#B5892D]/60 hover:bg-[#B5892D]/10"
-                >
-                  Contact Us
-                </motion.button>
-              </Link>
             </div>
           </div>
         </motion.div>
