@@ -27,6 +27,11 @@ import {
   FaPhotoVideo,
   FaPython,
   FaReact,
+  FaRobot,
+  FaBrain,
+  FaCogs,
+  FaMicrochip,
+  FaDocker
 } from "react-icons/fa";
 
 import {
@@ -39,6 +44,7 @@ import {
   SiPrisma,
   SiTailwindcss,
   SiVercel,
+  SiOpenai
 } from "react-icons/si";
 
 import { AiOutlineDatabase } from "react-icons/ai";
@@ -48,53 +54,64 @@ import { VscAzure } from "react-icons/vsc";
 // TECH GROUPS
 const techGroups = [
   {
-    title: "Interface Layer",
+    title: "Frontend Development",
     items: [
       { icon: <SiNextdotjs />, name: "Next.js" },
       { icon: <FaReact />, name: "React" },
       { icon: <TbBrandReactNative />, name: "React Native" },
       { icon: <FaJs />, name: "JavaScript" },
-      { icon: <FaCss3 />, name: "CSS" },
-      { icon: <FaBootstrap />, name: "Bootstrap" },
       { icon: <SiTailwindcss />, name: "Tailwind CSS" },
       { icon: <SiMui />, name: "Material UI" },
       { icon: <FaLayerGroup />, name: "shadcn/ui" },
-      { icon: <FaFigma />, name: "Figma" },
-      { icon: <FaLayerGroup />, name: "Shopify" },
+      { icon: <FaBootstrap />, name: "Bootstrap" },
+      { icon: <FaCss3 />, name: "CSS" },
     ],
   },
 
   {
-    title: "Application Layer",
+    title: "Backend & Databases",
     items: [
       { icon: <FaNodeJs />, name: "Node.js" },
-      { icon: <SiDotnet />, name: ".NET" },
+      { icon: <SiDotnet />, name: ".NET Core" },
       { icon: <FaPython />, name: "Python" },
       { icon: <SiKotlin />, name: "Kotlin" },
-      { icon: <SiPrisma />, name: "Prisma ORM" },
       { icon: <FaDatabase />, name: "SQL Server" },
-      { icon: <AiOutlineDatabase />, name: "Azure Data Studio" },
+      { icon: <SiPrisma />, name: "Prisma ORM" },
+      { icon: <AiOutlineDatabase />, name: "Azure Data" },
     ],
   },
 
   {
-    title: "Infrastructure",
+    title: "Cloud & DevOps",
     items: [
       { icon: <FaAws />, name: "AWS" },
       { icon: <VscAzure />, name: "Azure" },
-      { icon: <SiVercel />, name: "Vercel" },
+      { icon: <FaDocker />, name: "Docker" },
       { icon: <SiCloudflare />, name: "Cloudflare" },
+      { icon: <SiVercel />, name: "Vercel" },
       { icon: <SiCircleci />, name: "CI/CD" },
-      { icon: <FaGithub />, name: "GitHub" },
+      { icon: <FaGithub />, name: "GitHub Actions" },
     ],
   },
 
   {
-    title: "Creative Systems",
+    title: "AI & Automation",
     items: [
+      { icon: <SiOpenai />, name: "OpenAI API" },
+      { icon: <FaRobot />, name: "AI Agents" },
+      { icon: <FaCogs />, name: "Make.com & n8n" },
+      { icon: <FaBrain />, name: "Claude & ChatGPT" },
+      { icon: <FaGithub />, name: "Copilot & Codex" },
+      { icon: <FaMicrochip />, name: "DeepSeek & Antigravity" },
+    ],
+  },
+
+  {
+    title: "Design & Creative",
+    items: [
+      { icon: <FaFigma />, name: "Figma" },
       { icon: <FaPenNib />, name: "Illustration" },
       { icon: <FaPhotoVideo />, name: "Media Design" },
-      { icon: <FaFigma />, name: "Product Design" },
       { icon: <FaLayerGroup />, name: "Design Systems" },
     ],
   },
@@ -201,163 +218,113 @@ export default function WhoWeAre() {
           </div>
         </motion.div>
 
-        {/* MAIN */}
-        <div className="mx-auto mt-24 grid max-w-7xl gap-16 lg:grid-cols-[1.05fr_0.95fr]">
-          {/* LEFT */}
+        {/* MAIN BENTO GRID */}
+        <div className="mx-auto mt-24 flex max-w-7xl flex-col gap-8">
+          
+          {/* TEXT CONTENT - WIDE HERO CARD */}
           <motion.div
             variants={fadeUp}
             initial="hidden"
             whileInView="show"
             viewport={{ once: true }}
-            className="relative"
+            className="relative overflow-hidden rounded-[2.5rem] border border-[#b88a2f]/15 bg-gradient-to-br from-[#1e1c18] via-[#151412] to-[#0e0d0c] p-10 md:p-16 backdrop-blur-3xl shadow-[0_30px_100px_rgba(0,0,0,0.4)]"
           >
-            <div className="absolute -left-4 top-0 h-full w-[1px] bg-gradient-to-b from-transparent via-[#b88a2f]/30 to-transparent" />
+            {/* CARD GLOW */}
+            <div className="absolute top-0 right-0 w-[40rem] h-[40rem] -translate-y-1/2 translate-x-1/3 rounded-full bg-[#b88a2f]/5 blur-[120px] pointer-events-none" />
 
-            <div className="space-y-10">
-              <div className="space-y-6">
-                <motion.h2
-                  initial={{ opacity: 0, y: 40 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 1 }}
-                  className="max-w-3xl text-3xl font-semibold leading-tight tracking-tight text-white md:text-5xl"
-                >
-                  We engineer systems that solve problems — not just products
-                  that launch.
-                </motion.h2>
+            <div className="relative z-10 flex flex-col lg:flex-row gap-16">
+              {/* LEFT: HEADING */}
+              <div className="lg:w-1/3 space-y-8">
+                <h2 className="text-3xl md:text-5xl font-semibold leading-tight tracking-tight text-white">
+                  Engineered for <br />
+                  <span className="text-[#b88a2f] italic">Longevity</span>
+                </h2>
+                
+                <div className="h-[1px] w-12 bg-[#b88a2f]/50" />
 
-                <div className="flex flex-wrap gap-3">
-                  {[
-                    "Software",
-                    "Design",
-                    "Infrastructure",
-                    "Strategy",
-                  ].map((item, i) => (
-                    <motion.div
+                <div className="flex flex-wrap gap-2">
+                  {["Software", "Design", "Infrastructure", "Strategy"].map((item, i) => (
+                    <span
                       key={i}
-                      whileHover={{
-                        y: -3,
-                        scale: 1.04,
-                      }}
-                      className="rounded-full border border-[#b88a2f]/20 bg-[#b88a2f]/5 px-4 py-2 text-xs uppercase tracking-[0.25em] text-[#b88a2f]/80 backdrop-blur-xl"
+                      className="rounded-full border border-[#b88a2f]/20 bg-[#b88a2f]/5 px-4 py-2 text-xs uppercase tracking-[0.2em] text-[#b88a2f]/80"
                     >
                       {item}
-                    </motion.div>
+                    </span>
                   ))}
                 </div>
               </div>
 
-              {/* TEXT */}
-              <div className="space-y-8 max-w-2xl">
-                <div className="rounded-[2rem] border border-white/5 bg-white/[0.02] p-7 backdrop-blur-xl">
-                  <TextGenerateEffect
-                    words="At Pakhreen, we combine engineering precision with design-driven thinking to create digital experiences built for longevity. Our approach focuses on building systems that remain scalable, maintainable, and adaptable as businesses evolve."
-                  />
-                </div>
-
-                <div className="rounded-[2rem] border border-white/5 bg-white/[0.02] p-7 backdrop-blur-xl">
-                  <TextGenerateEffect
-                    words="From early-stage ideas to production-ready platforms, we bring structure, clarity, and reliability into every phase of development. We design technology that performs under real-world demands — not just controlled environments."
-                  />
-                </div>
-
-                <div className="rounded-[2rem] border border-white/5 bg-white/[0.02] p-7 backdrop-blur-xl">
-                  <TextGenerateEffect
-                    words="Whether you're facing technical limitations, scaling challenges, inefficient workflows, or unclear architecture, we step in with strategic thinking and modern engineering solutions designed to move your product forward with confidence."
-                  />
-                </div>
-
-                <div className="rounded-[2rem] border border-white/5 bg-white/[0.02] p-7 backdrop-blur-xl">
-                  <TextGenerateEffect
-                    words="We believe modern digital products should feel as refined as they are functional — balancing performance, usability, and visual identity into a seamless experience."
-                  />
-                </div>
+              {/* RIGHT: PARAGRAPHS */}
+              <div className="lg:w-2/3 space-y-8 text-white/70 text-[17px] font-light leading-relaxed">
+                <TextGenerateEffect
+                  filter={false}
+                  className="font-light"
+                  words="At Pakhreen, we combine engineering precision with design-driven thinking to create digital experiences built for longevity. Our approach focuses on building systems that remain scalable, maintainable, and adaptable as businesses evolve."
+                />
+                <TextGenerateEffect
+                  filter={false}
+                  className="font-light"
+                  words="From early-stage ideas to production-ready platforms, we bring structure, clarity, and reliability into every phase of development. We design technology that performs under real-world demands — not just controlled environments."
+                />
+                <TextGenerateEffect
+                  filter={false}
+                  className="font-light"
+                  words="Whether you're facing technical limitations, scaling challenges, inefficient workflows, or unclear architecture, we step in with strategic thinking and modern engineering solutions designed to move your product forward with confidence."
+                />
+                <TextGenerateEffect
+                  filter={false}
+                  className="font-light"
+                  words="We believe modern digital products should feel as refined as they are functional — balancing performance, usability, and visual identity into a seamless experience."
+                />
               </div>
             </div>
           </motion.div>
 
-          {/* RIGHT */}
-          <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true }}
-            className="relative"
-          >
-            {/* OUTER CARD */}
-            <div className="relative overflow-hidden rounded-[2.5rem] border border-[#b88a2f]/15 bg-gradient-to-br from-[#201d18] via-[#1a1916] to-[#12110f] p-6 md:p-8 backdrop-blur-2xl shadow-[0_30px_120px_rgba(0,0,0,0.45)]">
-              {/* INNER GLOW */}
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(184,138,47,0.16),transparent_55%)]" />
+          {/* TECH STACK BENTO GRID */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {techGroups.map((group, i) => {
+              // Make AI & Automation span 2 columns on larger screens for emphasis
+              const isWide = group.title === "AI & Automation";
 
-              {/* FLOATING BORDER */}
-              <motion.div
-                animate={{
-                  opacity: [0.4, 0.7, 0.4],
-                }}
-                transition={{
-                  duration: 4,
-                  repeat: Infinity,
-                }}
-                className="absolute inset-0 rounded-[2.5rem] border border-[#b88a2f]/10"
-              />
+              return (
+                <motion.div
+                  key={i}
+                  variants={fadeUp}
+                  initial="hidden"
+                  whileInView="show"
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.1 }}
+                  className={`group relative overflow-hidden rounded-[2rem] border border-white/5 bg-[#151412] p-8 md:p-10 transition-colors duration-500 hover:border-[#b88a2f]/20 hover:bg-[#1a1815] ${
+                    isWide ? "md:col-span-2" : "col-span-1"
+                  }`}
+                >
+                  <div className="absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-100 bg-[radial-gradient(circle_at_top_right,rgba(184,138,47,0.08),transparent_60%)] pointer-events-none" />
+                  
+                  <div className="relative z-10">
+                    <h3 className="mb-8 flex items-center gap-4 text-xs uppercase tracking-[0.25em] text-white/50 group-hover:text-[#b88a2f]/80 transition-colors duration-500">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#b88a2f]/40 group-hover:bg-[#b88a2f] transition-colors duration-500" />
+                      {group.title}
+                    </h3>
 
-              <div className="relative z-10 space-y-10">
-                {techGroups.map((group, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, y: 40 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.1 }}
-                    viewport={{ once: true }}
-                  >
-                    <div className="mb-5 flex items-center justify-between">
-                      <h3 className="text-xs uppercase tracking-[0.3em] text-white/40">
-                        {group.title}
-                      </h3>
-
-                      <div className="h-[1px] flex-1 ml-4 bg-gradient-to-r from-[#b88a2f]/20 to-transparent" />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="flex flex-wrap gap-3">
                       {group.items.map((tech, idx) => (
-                        <motion.div
+                        <div
                           key={idx}
-                          whileHover={{
-                            y: -6,
-                            scale: 1.03,
-                          }}
-                          transition={{
-                            type: "spring",
-                            stiffness: 300,
-                          }}
-                          className="group relative overflow-hidden rounded-2xl border border-white/5 bg-white/[0.03] p-4 transition-all duration-500 hover:border-[#b88a2f]/30 hover:bg-[#b88a2f]/[0.06]"
+                          className="flex items-center gap-2.5 rounded-full border border-white/5 bg-white/[0.02] px-4 py-2.5 text-sm text-white/60 transition-all duration-300 hover:border-[#b88a2f]/40 hover:bg-[#b88a2f]/10 hover:text-white cursor-default"
                         >
-                          {/* HOVER GLOW */}
-                          <div className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 bg-[radial-gradient(circle_at_top_left,rgba(184,138,47,0.18),transparent_60%)]" />
-
-                          <div className="relative z-10 flex items-center gap-3">
-                            <motion.div
-                              whileHover={{ rotate: 6 }}
-                              className="text-xl text-[#b88a2f]"
-                            >
-                              {tech.icon}
-                            </motion.div>
-
-                            <span className="text-sm tracking-wide text-white/75 group-hover:text-white transition-colors duration-300">
-                              {tech.name}
-                            </span>
-                          </div>
-                        </motion.div>
+                          <span className="text-[#b88a2f]/80 text-lg">{tech.icon}</span>
+                          <span className="tracking-wide">{tech.name}</span>
+                        </div>
                       ))}
                     </div>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          </motion.div>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
         </div>
 
-        {/* VALUES */}
+        {/* VALUES SECTION - REFINED */}
         <motion.div
           variants={fadeUp}
           initial="hidden"
@@ -384,31 +351,25 @@ export default function WhoWeAre() {
           ].map((item, i) => (
             <motion.div
               key={i}
-              initial={{ opacity: 0, y: 50 }}
+              initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
-              whileHover={{
-                y: -8,
-              }}
-              transition={{
-                delay: i * 0.15,
-                duration: 0.8,
-              }}
+              whileHover={{ y: -8 }}
+              transition={{ delay: i * 0.1, duration: 0.8 }}
               viewport={{ once: true }}
-              className="group relative overflow-hidden rounded-[2rem] border border-white/5 bg-white/[0.03] p-8 backdrop-blur-xl"
+              className="group relative overflow-hidden rounded-[2rem] border border-white/5 bg-transparent p-10 transition-all duration-500 hover:border-[#b88a2f]/20 hover:bg-white/[0.02]"
             >
-              {/* CARD GLOW */}
-              <div className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 bg-[radial-gradient(circle_at_top,rgba(184,138,47,0.14),transparent_65%)]" />
+              <div className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 bg-[radial-gradient(circle_at_bottom_left,rgba(184,138,47,0.08),transparent_70%)] pointer-events-none" />
 
-              <div className="relative z-10">
-                <span className="mb-6 block text-xs tracking-[0.35em] text-[#b88a2f]/50">
+              <div className="relative z-10 flex flex-col h-full">
+                <span className="mb-8 block text-xs tracking-[0.4em] text-[#b88a2f]/40 group-hover:text-[#b88a2f]/80 transition-colors duration-500">
                   {item.number}
                 </span>
 
-                <h3 className="mb-4 text-2xl font-semibold tracking-tight text-white">
+                <h3 className="mb-4 text-2xl font-medium tracking-tight text-white/90 group-hover:text-white transition-colors duration-500">
                   {item.title}
                 </h3>
 
-                <p className="text-sm leading-relaxed text-white/60 md:text-base">
+                <p className="text-sm leading-relaxed text-white/50 group-hover:text-white/70 transition-colors duration-500">
                   {item.desc}
                 </p>
               </div>

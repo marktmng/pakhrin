@@ -6,23 +6,43 @@ import Image from "next/image";
 import Link from "next/link";
 
 // BLOG PAGE
-export default async function Blog() {
-  const blogs = await prisma.blog.findMany({
-    select: {
-      id: true,
-      title: true,
-      slug: true,
-      excerpt: true,
-      coverImage: true,
-      createdAt: true,
-    },
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
+type Props = {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+};
 
-  const featuredBlog = blogs[0];
-  const remainingBlogs = blogs.slice(1);
+export default async function Blog({ searchParams }: Props) {
+  const resolvedSearchParams = await searchParams;
+  const pageParam = resolvedSearchParams.page;
+  const currentPage = typeof pageParam === "string" ? parseInt(pageParam, 10) : 1;
+  const page = isNaN(currentPage) || currentPage < 1 ? 1 : currentPage;
+
+  const limit = 12;
+  const skip = (page - 1) * limit;
+
+  const [blogs, totalBlogs] = await Promise.all([
+    prisma.blog.findMany({
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        excerpt: true,
+        coverImage: true,
+        createdAt: true,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+      skip,
+      take: limit,
+    }),
+    prisma.blog.count(),
+  ]);
+
+  const totalPages = Math.ceil(totalBlogs / limit);
+  const isFirstPage = page === 1;
+
+  const featuredBlog = isFirstPage && blogs.length > 0 ? blogs[0] : null;
+  const remainingBlogs = isFirstPage ? blogs.slice(1) : blogs;
 
   return (
     <section className="bg-[#191814] text-[#b88a2f] min-h-screen px-6 md:px-20 py-24 overflow-hidden">
@@ -75,7 +95,7 @@ export default async function Blog() {
 
       {blogs.length > 0 ? (
         <>
-          {/* FEATURED BLOG */}
+          {/* FEATURED BLOG - Only on page 1 */}
           {featuredBlog && (
             <div className="mb-20">
               <Link
@@ -183,7 +203,9 @@ export default async function Blog() {
               {remainingBlogs.map((blog, index) => (
                 <div
                   key={blog.id}
-                  className={index === 3 ? "md:col-span-2" : ""}
+                  // Let the grid item span normally if we are past page 1 to maintain a consistent grid layout,
+                  // or let it be spanning if we are on the first page to match the previous design
+                  className={isFirstPage && index === 3 ? "md:col-span-2" : ""}
                 >
                   <BlogCard
                     blog={{
@@ -191,13 +213,46 @@ export default async function Blog() {
                       excerpt: blog.excerpt,
                       slug: blog.slug,
                       coverImage: blog.coverImage,
-                      date: new Date(
-                        blog.createdAt
-                      ).toLocaleDateString(),
+                      date: new Date(blog.createdAt).toLocaleDateString(),
                     }}
                   />
                 </div>
               ))}
+            </div>
+          )}
+
+          {/* PAGINATION CONTROLS */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-center gap-6 mt-24">
+              {page > 1 ? (
+                <Link
+                  href={`/blog?page=${page - 1}`}
+                  className="px-8 py-3 rounded-full border border-[#b88a2f]/20 bg-transparent text-white/80 hover:bg-[#b88a2f]/10 hover:text-white transition-all tracking-wide text-sm"
+                >
+                  Previous
+                </Link>
+              ) : (
+                <div className="px-8 py-3 rounded-full border border-transparent text-white/30 cursor-not-allowed text-sm tracking-wide">
+                  Previous
+                </div>
+              )}
+
+              <div className="text-white/50 text-sm tracking-widest uppercase">
+                Page <span className="text-white font-medium mx-1">{page}</span> of <span className="text-white font-medium mx-1">{totalPages}</span>
+              </div>
+
+              {page < totalPages ? (
+                <Link
+                  href={`/blog?page=${page + 1}`}
+                  className="px-8 py-3 rounded-full border border-[#b88a2f]/20 bg-transparent text-white/80 hover:bg-[#b88a2f]/10 hover:text-white transition-all tracking-wide text-sm"
+                >
+                  Next
+                </Link>
+              ) : (
+                <div className="px-8 py-3 rounded-full border border-transparent text-white/30 cursor-not-allowed text-sm tracking-wide">
+                  Next
+                </div>
+              )}
             </div>
           )}
         </>
@@ -205,15 +260,20 @@ export default async function Blog() {
         <div className="flex items-center justify-center py-32">
           <div className="max-w-2xl text-center">
             <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
-              No Articles Yet
+              No Articles Found
             </h2>
 
             <p className="text-lg leading-relaxed text-white/60">
-              We&apos;re working on insightful articles covering software
-              development, cloud computing, AI, cybersecurity, and
-              digital innovation. Check back soon for the latest
-              updates from Pakhreen.
+              Check back soon for the latest updates from Pakhreen.
             </p>
+            
+            {page > 1 && (
+              <div className="mt-8">
+                 <Link href="/blog" className="px-8 py-3 rounded-full border border-[#b88a2f]/20 bg-transparent text-white/80 hover:bg-[#b88a2f]/10 transition-all text-sm">
+                   Return to First Page
+                 </Link>
+              </div>
+            )}
           </div>
         </div>
       )}
