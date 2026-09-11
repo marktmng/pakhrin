@@ -87,7 +87,7 @@ export default function Home() {
         animate="show"
         className="w-full min-h-screen flex flex-col justify-center px-7 md:px-20 relative text-[#B68A2D]"
       >
-        <div className="w-full flex flex-col lg:flex-row justify-between lg:items-center gap-16">
+        <div className="w-full flex flex-col lg:flex-row justify-between lg:items-center gap-12 lg:gap-16">
           {/* LEFT */}
           <motion.div
             style={{
@@ -189,7 +189,7 @@ export default function Home() {
               delay: 1.2,
               duration: 0.7,
             }}
-            className="flex lg:justify-end"
+            className="flex items-center gap-4 lg:justify-end"
           >
             <Link
               href="/get-started"
@@ -204,11 +204,19 @@ export default function Home() {
                 </span>
               </span>
             </Link>
+
+            {/* SCROLL BUTTON (MOBILE) */}
+            <button
+              onClick={scrollToValues}
+              className="border border-[#B68A2D] w-16 h-[68px] flex items-center justify-center hover:bg-[#B68A2D] hover:text-black transition-all duration-300 lg:hidden"
+            >
+              ↓
+            </button>
           </motion.div>
         </div>
 
-        {/* SCROLL */}
-        <div className="absolute bottom-10 left-1/2 -translate-x-1/2">
+        {/* SCROLL BUTTON (DESKTOP) */}
+        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 hidden lg:flex">
           <button
             onClick={scrollToValues}
             className="border border-[#B68A2D] w-16 h-16 flex items-center justify-center hover:bg-[#B68A2D] hover:text-black transition-all duration-300"
