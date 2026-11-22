@@ -7,6 +7,7 @@ import {
   useTransform,
   Variants,
 } from "framer-motion";
+import { ArrowRight, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRef } from "react";
 
@@ -335,6 +336,48 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* AI AUTOMATION PROMO */}
+      <motion.section
+        variants={fadeUp}
+        initial="hidden"
+        whileInView="show"
+        viewport={{ once: true }}
+        className="w-full px-6 md:px-20 pt-20 pb-4 text-[#B68A2D]"
+      >
+        <div className="max-w-6xl mx-auto border border-[#B68A2D]/25 bg-gradient-to-br from-[#B68A2D]/[0.09] via-white/[0.02] to-transparent p-8 md:p-12 transition-all duration-300 hover:border-[#B68A2D]/50">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-2 border border-[#B68A2D]/30 bg-[#B68A2D]/10 px-3.5 py-1.5 text-xs uppercase tracking-[0.25em] text-[#EFDAAD]">
+                <Sparkles className="h-3.5 w-3.5 text-[#B68A2D]" />
+                <span>AI Business Automation</span>
+              </div>
+
+              <h2 className="mt-5 text-3xl md:text-4xl font-bold tracking-tight text-[#EFDAAD]">
+                Discover What You Can Automate Today
+              </h2>
+
+              <p className="mt-4 text-sm md:text-base leading-relaxed text-gray-300">
+                Enter your business website and receive three tailored AI automation
+                opportunities designed to streamline operations and save valuable hours.
+              </p>
+            </div>
+
+            <div className="flex shrink-0 items-center">
+              <Link
+                href="/automation-finder"
+                className="group relative inline-flex w-full sm:w-auto items-center justify-center gap-3 overflow-hidden border border-[#B68A2D] bg-[#B68A2D] px-7 py-4 text-sm md:text-base font-semibold text-[#0E120E] transition-all duration-300 hover:bg-[#EFDAAD] hover:border-[#EFDAAD] hover:-translate-y-0.5 hover:shadow-[0_14px_40px_rgba(182,138,45,0.28)]"
+              >
+                <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
+                <span className="relative z-10">
+                  Try Business Automation Demo
+                </span>
+                <ArrowRight className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </motion.section>
 
       {/* VALUES */}
       <motion.section

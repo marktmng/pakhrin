@@ -3,6 +3,7 @@
 import Image from "next/image";
 
 import {
+  Bot,
   Briefcase,
   ChevronRight,
   FileText,
@@ -24,9 +25,14 @@ const links = [
     icon: LayoutDashboard,
   },
   {
-  title: "Inquiries",
-  href: "/admin/inquiries",
-  icon: Mail,
+    title: "Inquiries",
+    href: "/admin/inquiries",
+    icon: Mail,
+  },
+  {
+    title: "Automation Leads",
+    href: "/admin/automation-leads",
+    icon: Bot,
   },
   {
     title: "Users",

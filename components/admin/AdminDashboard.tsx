@@ -2,8 +2,12 @@
 
 import { motion } from "framer-motion";
 import {
+  AlertTriangle,
   ArrowRight,
+  Bot,
   Briefcase,
+  CheckCircle2,
+  Clock,
   Cloud,
   Database,
   FileText,
@@ -13,7 +17,21 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-export default function AdminDashboard() {
+import type { AutomationLeadsSummary } from "@/lib/automation/types";
+
+interface AdminDashboardProps {
+  automationSummary?: AutomationLeadsSummary;
+}
+
+export default function AdminDashboard({
+  automationSummary = {
+    total: 0,
+    pending: 0,
+    processing: 0,
+    completed: 0,
+    failed: 0,
+  },
+}: AdminDashboardProps) {
   const stats = [
             {
               title: "Blog Management",
@@ -48,6 +66,13 @@ export default function AdminDashboard() {
 
   const actions = [
     {
+      title: "Automation Leads",
+      description:
+        "Review business automation analyses, recommendations and retry failed runs.",
+      href: "/admin/automation-leads",
+      icon: Bot,
+    },
+    {
       title: "Create Blog",
       description:
         "Publish articles, insights and company updates.",
@@ -67,6 +92,37 @@ export default function AdminDashboard() {
         "Manage social links, contact details and platform settings.",
       href: "/admin/settings",
       icon: Settings,
+    },
+  ];
+
+  const automationCards = [
+    {
+      title: "Total Automation Leads",
+      value: automationSummary.total,
+      icon: Bot,
+      href: "/admin/automation-leads",
+      accent: "text-[#B5892D]",
+    },
+    {
+      title: "Pending Analyses",
+      value: automationSummary.pending + automationSummary.processing,
+      icon: Clock,
+      href: "/admin/automation-leads?status=PENDING",
+      accent: "text-amber-300",
+    },
+    {
+      title: "Completed Analyses",
+      value: automationSummary.completed,
+      icon: CheckCircle2,
+      href: "/admin/automation-leads?status=COMPLETED",
+      accent: "text-emerald-400",
+    },
+    {
+      title: "Failed Analyses",
+      value: automationSummary.failed,
+      icon: AlertTriangle,
+      href: "/admin/automation-leads?status=FAILED",
+      accent: "text-red-400",
     },
   ];
 
@@ -206,13 +262,49 @@ export default function AdminDashboard() {
           })}
         </div>
 
+      {/* Automation Finder Summary */}
+      <div>
+        <div className="mb-6 flex items-center justify-between">
+          <h2 className="text-2xl font-semibold text-white">
+            Automation Leads Overview
+          </h2>
+
+          <Link
+            href="/admin/automation-leads"
+            className="inline-flex items-center gap-2 text-sm text-[#B5892D] transition hover:text-[#EFDAAD]"
+          >
+            <span>View All Leads</span>
+            <ArrowRight size={15} />
+          </Link>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+          {automationCards.map((card) => {
+            const Icon = card.icon;
+            return (
+              <Link key={card.title} href={card.href}>
+                <div className="group rounded-3xl border border-[#B5892D]/15 bg-white/[0.03] p-6 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-[#B5892D]/40">
+                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#B5892D]/15">
+                    <Icon size={20} className={card.accent} />
+                  </div>
+                  <p className="text-sm text-white/50">{card.title}</p>
+                  <p className="mt-2 text-3xl font-semibold text-white">
+                    {card.value}
+                  </p>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Quick Actions */}
       <div>
         <h2 className="mb-6 text-2xl font-semibold text-white">
           Quick Actions
         </h2>
 
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
           {actions.map((action, index) => {
             const Icon = action.icon;
 

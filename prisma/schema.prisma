@@ -204,3 +204,32 @@ enum LeadStatus {
   CONTACTED
   CLOSED
 }
+
+enum AutomationAnalysisStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model AutomationAnalysisLead {
+  id String @id @default(cuid())
+
+  email      String
+  websiteUrl String
+
+  businessType    String?
+  recommendations Json?
+
+  analysisStatus   AutomationAnalysisStatus @default(PENDING)
+  marketingConsent Boolean                  @default(false)
+  errorMessage     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([analysisStatus])
+  @@index([createdAt])
+  @@index([email, websiteUrl])
+}

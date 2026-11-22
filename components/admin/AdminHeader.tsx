@@ -8,6 +8,12 @@ import { usePathname } from "next/navigation";
 function getPageTitle(pathname: string) {
   if (pathname === "/admin") return "Dashboard";
 
+  if (pathname === "/admin/automation-leads")
+    return "Automation Leads";
+
+  if (pathname.startsWith("/admin/automation-leads/"))
+    return "Automation Lead Details";
+
   if (pathname.startsWith("/admin/blog"))
     return "Blog Management";
 
