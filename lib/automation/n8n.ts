@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import type { N8nAnalysisRequestPayload } from "./types";
 import { validateN8nSuccessPayload } from "./validation";
 
-const N8N_REQUEST_TIMEOUT_MS = 45_000;
+const N8N_REQUEST_TIMEOUT_MS = 5 * 60 * 1000;
 
 export function getN8nConfig(): {
   webhookUrl: string;

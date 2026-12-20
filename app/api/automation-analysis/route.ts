@@ -7,7 +7,7 @@ import { verifyPublicWebsiteUrl } from "@/lib/automation/url-security";
 import { validateEmailAddress } from "@/lib/automation/validation";
 import { prisma } from "@/lib/prisma";
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const IP_SUBMISSION_LIMIT = 8;
