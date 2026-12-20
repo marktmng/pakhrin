@@ -245,8 +245,8 @@ export default function AutomationFinderClient({
   return (
     <section className="relative min-h-screen overflow-hidden bg-[#0E120E] px-6 pb-24 pt-32 text-white md:px-20 md:pt-36">
       {/* Ambient glows matching Pakhreen homepage/site theme */}
-      <div className="pointer-events-none absolute -left-32 top-0 h-[34rem] w-[34rem] rounded-full bg-[#B68A2D]/10 blur-[180px]" />
-      <div className="pointer-events-none absolute -right-24 bottom-0 h-[32rem] w-[32rem] rounded-full bg-[#B68A2D]/10 blur-[180px]" />
+      <div className="pointer-events-none absolute -left-32 top-0 h-[34rem] w-[34rem] rounded-full bg-[radial-gradient(circle,rgba(182,138,45,0.14)_0%,transparent_70%)]" />
+      <div className="pointer-events-none absolute -right-24 bottom-0 h-[32rem] w-[32rem] rounded-full bg-[radial-gradient(circle,rgba(182,138,45,0.14)_0%,transparent_70%)]" />
 
       {/* Subtle architectural grid */}
       <div
@@ -294,7 +294,7 @@ export default function AutomationFinderClient({
             transition={{ duration: 0.65, delay: 0.1 }}
             className="mx-auto mt-12 max-w-2xl"
           >
-            <div className="relative overflow-hidden rounded-3xl border border-[#B68A2D]/25 bg-white/[0.03] p-7 shadow-[0_30px_90px_rgba(0,0,0,0.45)] backdrop-blur-2xl md:p-10">
+            <div className="relative overflow-hidden rounded-3xl border border-[#B68A2D]/25 bg-white/[0.03] p-7 shadow-[0_30px_90px_rgba(0,0,0,0.45)] backdrop-blur-md md:backdrop-blur-2xl md:p-10">
               <div className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-[#B68A2D]/10 blur-3xl" />
 
               <form
@@ -495,7 +495,7 @@ export default function AutomationFinderClient({
             animate={{ opacity: 1, y: 0 }}
             className="mx-auto mt-12 max-w-2xl"
           >
-            <div className="rounded-3xl border border-[#B68A2D]/30 bg-white/[0.03] p-8 text-center backdrop-blur-2xl md:p-12">
+            <div className="rounded-3xl border border-[#B68A2D]/30 bg-white/[0.03] p-8 text-center backdrop-blur-md md:backdrop-blur-2xl md:p-12">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-[#B68A2D]/30 bg-[#B68A2D]/15">
                 <Loader2 className="h-7 w-7 animate-spin text-[#EFDAAD]" />
               </div>
@@ -574,7 +574,7 @@ export default function AutomationFinderClient({
             animate={{ opacity: 1, y: 0 }}
             className="mx-auto mt-12 max-w-2xl"
           >
-            <div className="rounded-3xl border border-red-500/25 bg-white/[0.03] p-8 text-center backdrop-blur-2xl md:p-10">
+            <div className="rounded-3xl border border-red-500/25 bg-white/[0.03] p-8 text-center backdrop-blur-md md:backdrop-blur-2xl md:p-10">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-red-400/25 bg-red-500/10">
                 <AlertTriangle className="h-6 w-6 text-red-300" />
               </div>
@@ -662,7 +662,7 @@ export default function AutomationFinderClient({
               <RecommendationCards recommendations={analysis.recommendations} />
 
               {/* Bottom Consultation CTA */}
-              <div className="rounded-3xl border border-[#B68A2D]/25 bg-white/[0.03] p-8 text-center backdrop-blur-xl md:p-10">
+              <div className="rounded-3xl border border-[#B68A2D]/25 bg-white/[0.03] p-8 text-center backdrop-blur-md md:backdrop-blur-xl md:p-10">
                 <p className="text-xs uppercase tracking-[0.28em] text-[#B68A2D]">
                   Ready to Implement?
                 </p>

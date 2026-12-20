@@ -34,11 +34,12 @@ function TextGenerateEffect({
 
   React.useEffect(() => {
     if (isInView && scope.current) {
+      const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
       animate(
         "span",
         {
           opacity: 1,
-          filter: filter ? "blur(0px)" : "none",
+          filter: filter && !isCoarsePointer ? "blur(0px)" : "none",
           y: 0,
         },
         {
@@ -60,7 +61,7 @@ function TextGenerateEffect({
         {wordsArray.map((word, idx) => (
           <motion.span
             key={`${word}-${idx}`}
-            className="inline-block opacity-0"
+            className="blur-entrance-span inline-block opacity-0"
             style={{
               filter: filter ? "blur(10px)" : "none",
               transform: "translateY(12px)",

@@ -40,8 +40,45 @@ if (process.env.R2_PUBLIC_URL) {
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  compress: true,
   images: {
+    formats: ["image/avif", "image/webp"],
+    qualities: [75, 85, 90],
+    minimumCacheTTL: 2678400,
     remotePatterns,
+  },
+  experimental: {
+    optimizePackageImports: [
+      "framer-motion",
+      "lucide-react",
+      "react-icons/fa",
+      "react-icons/si",
+      "react-icons/ai",
+      "react-icons/tb",
+      "react-icons/vsc",
+    ],
+  },
+  async headers() {
+    return [
+      {
+        source: "/fonts/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/assets/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+    ];
   },
 };
 

@@ -76,7 +76,8 @@ export default function PricingPlans() {
               rounded-[2rem]
               border
               p-8
-              backdrop-blur-xl
+              backdrop-blur-md
+              md:backdrop-blur-xl
               transition-all
               duration-500
 

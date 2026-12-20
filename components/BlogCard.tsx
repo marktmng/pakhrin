@@ -49,7 +49,8 @@ export default function BlogCard({
         border
         border-white/[0.08]
         bg-[rgba(255,255,255,0.03)]
-        backdrop-blur-2xl
+        backdrop-blur-md
+        md:backdrop-blur-2xl
       "
     >
       {/* PREMIUM ATMOSPHERE */}
@@ -70,15 +71,7 @@ export default function BlogCard({
       </div>
 
       {/* GOLD LIGHT */}
-      <motion.div
-        animate={{
-          rotate: 360,
-        }}
-        transition={{
-          duration: 18,
-          repeat: Infinity,
-          ease: "linear",
-        }}
+      <div
         className="
           pointer-events-none
           absolute
@@ -87,21 +80,12 @@ export default function BlogCard({
           h-[280px]
           w-[280px]
           rounded-full
-          bg-[#b88a2f]/15
-          blur-[90px]
+          bg-[radial-gradient(circle,rgba(184,138,47,0.18)_0%,transparent_70%)]
         "
       />
 
       {/* SECOND LIGHT */}
-      <motion.div
-        animate={{
-          rotate: -360,
-        }}
-        transition={{
-          duration: 24,
-          repeat: Infinity,
-          ease: "linear",
-        }}
+      <div
         className="
           pointer-events-none
           absolute
@@ -110,8 +94,7 @@ export default function BlogCard({
           h-[240px]
           w-[240px]
           rounded-full
-          bg-white/[0.04]
-          blur-[100px]
+          bg-[radial-gradient(circle,rgba(255,255,255,0.05)_0%,transparent_70%)]
         "
       />
 
@@ -145,7 +128,9 @@ export default function BlogCard({
                 src={blog.coverImage}
                 alt={blog.title}
                 fill
-                sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw"
+                quality={85}
+                decoding="async"
+                sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 95vw"
                 className="object-cover"
               />
             </motion.div>
@@ -166,7 +151,8 @@ export default function BlogCard({
                 bg-black/30
                 px-3
                 py-2
-                backdrop-blur-xl
+                backdrop-blur-md
+                md:backdrop-blur-xl
               "
             >
               <div className="h-2 w-2 rounded-full bg-[#b88a2f]" />

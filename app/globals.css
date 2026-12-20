@@ -101,6 +101,94 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Mobile tap responsiveness (removes double-tap zoom delay on interactive elements) */
+a,
+button,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+/* Defer offscreen layout & paint for below-the-fold sections */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}
+
+/* GPU-composited logo & ambient keyframes (zero JS frame overhead on mobile) */
+@keyframes logo-gold-pulse {
+  0%, 100% {
+    opacity: 0.2;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.01);
+  }
+}
+
+@keyframes logo-gold-pulse-sidebar {
+  0%, 100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes logo-shine-sweep {
+  0% {
+    transform: translateX(-180%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(250%) skewX(-20deg);
+  }
+}
+
+@keyframes logo-shine-sweep-sidebar {
+  0% {
+    transform: translateX(-100%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(300%) skewX(-20deg);
+  }
+}
+
+.animate-logo-pulse {
+  animation: logo-gold-pulse 5s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+.animate-logo-pulse-sidebar {
+  animation: logo-gold-pulse-sidebar 4s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.animate-logo-shine {
+  animation: logo-shine-sweep 4s linear infinite;
+  will-change: transform;
+}
+
+.animate-logo-shine-sidebar {
+  animation: logo-shine-sweep-sidebar 3.5s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-logo-pulse,
+  .animate-logo-pulse-sidebar,
+  .animate-logo-shine,
+  .animate-logo-shine-sidebar {
+    animation: none;
+  }
+}
+
+/* On touch/mobile devices, skip expensive per-span blur rasterization during text entrance */
+@media (pointer: coarse) {
+  .blur-entrance-span {
+    filter: none !important;
+  }
+}
+
 /* =========================
    CUSTOM CURSOR
 ========================= */

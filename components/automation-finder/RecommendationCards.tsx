@@ -53,7 +53,7 @@ export default function RecommendationCards({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: index * 0.1 }}
-            className={`group relative overflow-hidden rounded-3xl border border-[#B68A2D]/20 bg-white/[0.03] backdrop-blur-xl transition-all duration-300 hover:border-[#B68A2D]/45 ${
+            className={`group relative overflow-hidden rounded-3xl border border-[#B68A2D]/20 bg-white/[0.03] backdrop-blur-md md:backdrop-blur-xl transition-all duration-300 hover:border-[#B68A2D]/45 ${
               compact ? "p-6" : "p-7 md:p-9"
             }`}
           >

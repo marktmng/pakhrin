@@ -139,6 +139,7 @@ const SplittingText: React.FC<SplittingTextProps> = ({
           item && (
             <motion.span
               key={index}
+              className="blur-entrance-span"
               style={{
                 display: "inline-block",
                 whiteSpace: "pre",

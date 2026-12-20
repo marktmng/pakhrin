@@ -5,9 +5,9 @@ import { motion } from "framer-motion";
 export default function PricingHero() {
   return (
     <div className="relative overflow-hidden px-6 py-28 md:px-14 lg:px-24">
-      <div className="absolute left-0 top-0 h-[40rem] w-[40rem] rounded-full bg-[#B5892D]/10 blur-[180px]" />
+      <div className="pointer-events-none absolute left-0 top-0 h-[40rem] w-[40rem] rounded-full bg-[radial-gradient(circle,rgba(181,137,45,0.14)_0%,transparent_70%)]" />
 
-      <div className="absolute right-0 top-0 h-[30rem] w-[30rem] rounded-full bg-[#B5892D]/5 blur-[150px]" />
+      <div className="pointer-events-none absolute right-0 top-0 h-[30rem] w-[30rem] rounded-full bg-[radial-gradient(circle,rgba(181,137,45,0.08)_0%,transparent_70%)]" />
 
       <div className="relative mx-auto max-w-7xl text-center">
         <motion.div

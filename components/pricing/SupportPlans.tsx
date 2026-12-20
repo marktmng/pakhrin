@@ -89,7 +89,7 @@ export default function SupportPlans() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.1 }}
-              className={`relative overflow-hidden rounded-[2rem] border p-8 backdrop-blur-xl transition-all duration-500 ${
+              className={`relative overflow-hidden rounded-[2rem] border p-8 backdrop-blur-md md:backdrop-blur-xl transition-all duration-500 ${
                 plan.featured
                   ? "border-[#B5892D]/40 bg-[#B5892D]/10 lg:scale-105"
                   : "border-white/10 bg-white/[0.03]"

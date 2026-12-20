@@ -57,8 +57,7 @@ export default async function Blog({ searchParams }: Props) {
             w-[300px]
             h-[300px]
             rounded-full
-            bg-[#b88a2f]/10
-            blur-[120px]
+            bg-[radial-gradient(circle,rgba(184,138,47,0.16)_0%,transparent_70%)]
             pointer-events-none
           "
         />
@@ -115,8 +114,10 @@ export default async function Blog({ searchParams }: Props) {
                     src={featuredBlog.coverImage}
                     alt={featuredBlog.title}
                     fill
-                    priority
-                    sizes="100vw"
+                    preload
+                    fetchPriority="high"
+                    quality={85}
+                    sizes="(min-width: 1280px) 1280px, (min-width: 768px) 92vw, 100vw"
                     className="
                       absolute
                       inset-0

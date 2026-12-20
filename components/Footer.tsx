@@ -18,14 +18,14 @@ function Footer({
 }) {
 
   return (
-    <footer className="relative w-full overflow-hidden bg-[#EFDAAD] text-[#0E120E]">
+    <footer className="cv-auto relative w-full overflow-hidden bg-[#EFDAAD] text-[#0E120E]">
 
       {/* BACKGROUND */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(14,18,14,0.22),transparent_35%)] pointer-events-none" />
 
-      <div className="absolute top-[-10%] left-[-5%] w-[500px] h-[500px] bg-[#0E120E]/20 blur-[140px] rounded-full pointer-events-none" />
+      <div className="absolute top-[-10%] left-[-5%] w-[500px] h-[500px] bg-[radial-gradient(circle,rgba(14,18,14,0.2)_0%,transparent_70%)] rounded-full pointer-events-none" />
 
-      <div className="absolute bottom-[-10%] right-[-5%] w-[450px] h-[450px] bg-[#0E120E]/20 blur-[160px] rounded-full pointer-events-none" />
+      <div className="absolute bottom-[-10%] right-[-5%] w-[450px] h-[450px] bg-[radial-gradient(circle,rgba(14,18,14,0.2)_0%,transparent_70%)] rounded-full pointer-events-none" />
 
       {/* GRID */}
       <div
@@ -141,7 +141,8 @@ function Footer({
             rounded-[32px]
             border border-[#0E120E]/10
             bg-white/10
-            backdrop-blur-2xl
+            backdrop-blur-md
+            md:backdrop-blur-2xl
             overflow-hidden
             shadow-[0_20px_80px_rgba(14,18,14,0.12)]
           "
