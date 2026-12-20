@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
+import AutomationAnalysisHistory from "./AutomationAnalysisHistory";
+
 export default function UserDashboard() {
   const { user } = useUser();
 
@@ -171,6 +173,9 @@ export default function UserDashboard() {
           );
         })}
       </div>
+
+      {/* Automation Analysis History */}
+      <AutomationAnalysisHistory />
 
       {/* Overview */}
       <div

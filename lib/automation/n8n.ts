@@ -7,6 +7,10 @@ import type { N8nAnalysisRequestPayload } from "./types";
 import { validateN8nSuccessPayload } from "./validation";
 
 const N8N_REQUEST_TIMEOUT_MS = 5 * 60 * 1000;
+const MAX_CONCURRENT_ANALYSES = 1;
+export const STALE_PROCESSING_TIMEOUT_MS = 10 * 60 * 1000;
+const QUEUE_ADVISORY_LOCK_KEY = 74829103;
+const MAX_SYNC_DRAIN_PER_RUN = 5;
 
 export function getN8nConfig(): {
   webhookUrl: string;
@@ -98,37 +102,130 @@ async function markLeadFailed(leadId: string, errorMessage: string) {
 }
 
 /**
- * Dispatches an analysis request to the external n8n workflow securely from the server.
- * Supports both synchronous JSON responses from n8n and asynchronous 202 + callback execution.
+ * Marks any PROCESSING leads older than STALE_PROCESSING_TIMEOUT_MS as FAILED
+ * so stuck jobs cannot block the single-active Ollama queue indefinitely.
  */
-export async function triggerAutomationAnalysis(leadId: string): Promise<void> {
-  const lead = await prisma.automationAnalysisLead.findUnique({
-    where: { id: leadId },
+export async function recoverStaleProcessingLeads(): Promise<number> {
+  const staleBefore = new Date(Date.now() - STALE_PROCESSING_TIMEOUT_MS);
+
+  const result = await prisma.automationAnalysisLead.updateMany({
+    where: {
+      analysisStatus: "PROCESSING",
+      updatedAt: { lt: staleBefore },
+    },
+    data: {
+      analysisStatus: "FAILED",
+      errorMessage:
+        "The automation analysis timed out before completing. Please try submitting your website again.",
+    },
   });
 
-  if (!lead || lead.analysisStatus === "COMPLETED") {
-    return;
+  if (result.count > 0) {
+    console.warn(
+      `Recovered ${result.count} stale PROCESSING automation analysis lead(s).`
+    );
   }
 
+  return result.count;
+}
+
+interface ClaimedLead {
+  id: string;
+  websiteUrl: string;
+  email: string;
+}
+
+/**
+ * Atomically claims the oldest PENDING lead if fewer than MAX_CONCURRENT_ANALYSES
+ * (1) are currently PROCESSING, using a transaction-scoped PostgreSQL advisory lock
+ * to protect the Contabo VPS Ollama instance from concurrent generations.
+ */
+async function claimNextPendingLead(): Promise<ClaimedLead | null> {
+  return prisma.$transaction(async (tx) => {
+    const lockRows = await tx.$queryRaw<Array<{ locked: boolean }>>`
+      SELECT pg_try_advisory_xact_lock(${QUEUE_ADVISORY_LOCK_KEY}) AS locked
+    `;
+
+    if (!lockRows[0]?.locked) {
+      return null;
+    }
+
+    const staleBefore = new Date(Date.now() - STALE_PROCESSING_TIMEOUT_MS);
+    await tx.automationAnalysisLead.updateMany({
+      where: {
+        analysisStatus: "PROCESSING",
+        updatedAt: { lt: staleBefore },
+      },
+      data: {
+        analysisStatus: "FAILED",
+        errorMessage:
+          "The automation analysis timed out before completing. Please try submitting your website again.",
+      },
+    });
+
+    const activeCount = await tx.automationAnalysisLead.count({
+      where: { analysisStatus: "PROCESSING" },
+    });
+
+    if (activeCount >= MAX_CONCURRENT_ANALYSES) {
+      return null;
+    }
+
+    const nextLead = await tx.automationAnalysisLead.findFirst({
+      where: { analysisStatus: "PENDING" },
+      orderBy: { createdAt: "asc" },
+      select: {
+        id: true,
+        websiteUrl: true,
+        email: true,
+      },
+    });
+
+    if (!nextLead) {
+      return null;
+    }
+
+    const updated = await tx.automationAnalysisLead.updateMany({
+      where: {
+        id: nextLead.id,
+        analysisStatus: "PENDING",
+      },
+      data: {
+        analysisStatus: "PROCESSING",
+        errorMessage: null,
+      },
+    });
+
+    if (updated.count === 0) {
+      return null;
+    }
+
+    return nextLead;
+  });
+}
+
+type DispatchOutcome = "ASYNC_PENDING_CALLBACK" | "FINISHED";
+
+/**
+ * Dispatches an already-claimed PROCESSING lead to the external n8n workflow.
+ * Supports both asynchronous 202 + callback execution and synchronous JSON responses.
+ */
+async function dispatchClaimedLeadToN8n(
+  lead: ClaimedLead
+): Promise<DispatchOutcome> {
+  const leadId = lead.id;
   const config = getN8nConfig();
+
   if (!config) {
-    console.warn(
-      "N8N_WEBHOOK_URL or N8N_WEBHOOK_SECRET is not configured; marking lead as FAILED."
+    console.error(
+      "N8N_WEBHOOK_URL or N8N_WEBHOOK_SECRET is missing or invalid; marking lead as FAILED."
     );
     await markLeadFailed(
       leadId,
       "The AI automation analysis service is not yet connected. Our team has recorded your request and can follow up directly."
     );
-    return;
+    return "FINISHED";
   }
-
-  await prisma.automationAnalysisLead.update({
-    where: { id: leadId },
-    data: {
-      analysisStatus: "PROCESSING",
-      errorMessage: null,
-    },
-  });
 
   const payload: N8nAnalysisRequestPayload = {
     leadId: lead.id,
@@ -164,17 +261,17 @@ export async function triggerAutomationAnalysis(leadId: string): Promise<void> {
         leadId,
         "The automation analysis workflow could not process this website right now. Please try again."
       );
-      return;
+      return "FINISHED";
     }
 
     // Async workflow accepted; n8n will POST results to /api/automation-analysis/callback
     if (response.status === 202) {
-      return;
+      return "ASYNC_PENDING_CALLBACK";
     }
 
     const text = await response.text();
     if (!text.trim()) {
-      return;
+      return "ASYNC_PENDING_CALLBACK";
     }
 
     let parsed: unknown;
@@ -189,14 +286,14 @@ export async function triggerAutomationAnalysis(leadId: string): Promise<void> {
         leadId,
         "Received an unexpected response format from the analysis service."
       );
-      return;
+      return "FINISHED";
     }
 
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       const record = parsed as Record<string, unknown>;
 
       if (record.status === "PROCESSING" || record.accepted === true) {
-        return;
+        return "ASYNC_PENDING_CALLBACK";
       }
 
       if (record.status === "FAILED") {
@@ -205,7 +302,7 @@ export async function triggerAutomationAnalysis(leadId: string): Promise<void> {
             ? record.errorMessage.trim().slice(0, 500)
             : "The automation workflow could not analyze this website.";
         await markLeadFailed(leadId, message);
-        return;
+        return "FINISHED";
       }
     }
 
@@ -219,7 +316,7 @@ export async function triggerAutomationAnalysis(leadId: string): Promise<void> {
         leadId,
         "The automation workflow returned an incomplete recommendation set."
       );
-      return;
+      return "FINISHED";
     }
 
     await prisma.automationAnalysisLead.update({
@@ -232,11 +329,42 @@ export async function triggerAutomationAnalysis(leadId: string): Promise<void> {
         errorMessage: null,
       },
     });
+    return "FINISHED";
   } catch (error) {
     console.error("Failed to trigger n8n automation analysis:", error);
     await markLeadFailed(
       leadId,
       "Unable to reach the automation analysis service right now. Please retry shortly."
     );
+    return "FINISHED";
   }
+}
+
+/**
+ * Processes the automation analysis queue while enforcing at most
+ * MAX_CONCURRENT_ANALYSES (1) active Ollama generation at a time.
+ */
+export async function processAutomationQueue(): Promise<void> {
+  for (let i = 0; i < MAX_SYNC_DRAIN_PER_RUN; i += 1) {
+    const claimed = await claimNextPendingLead();
+    if (!claimed) {
+      return;
+    }
+
+    const outcome = await dispatchClaimedLeadToN8n(claimed);
+    if (outcome === "ASYNC_PENDING_CALLBACK") {
+      return;
+    }
+  }
+}
+
+/**
+ * Entry point for triggering automation analysis after a lead is queued as PENDING.
+ * Delegates to the single-active queue processor to protect the Ollama VPS.
+ */
+export async function triggerAutomationAnalysis(
+  _leadId?: string
+): Promise<void> {
+  void _leadId;
+  await processAutomationQueue();
 }

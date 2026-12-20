@@ -1,5 +1,9 @@
 import { currentUser } from "@clerk/nextjs/server";
 
+import {
+  associateGuestAnalysesForUser,
+  getVerifiedClerkEmails,
+} from "@/lib/automation/account-association";
 import { prisma } from "@/lib/prisma";
 
 export async function syncUser() {
@@ -9,6 +13,8 @@ export async function syncUser() {
     return null;
   }
 
+  const verifiedEmails = getVerifiedClerkEmails(clerkUser);
+
   const existingUser =
     await prisma.user.findUnique({
       where: {
@@ -17,10 +23,11 @@ export async function syncUser() {
     });
 
   if (existingUser) {
+    await associateGuestAnalysesForUser(existingUser.id, verifiedEmails);
     return existingUser;
   }
 
-  return prisma.user.create({
+  const createdUser = await prisma.user.create({
     data: {
       clerkId: clerkUser.id,
       email:
@@ -31,4 +38,7 @@ export async function syncUser() {
       role: "USER",
     },
   });
+
+  await associateGuestAnalysesForUser(createdUser.id, verifiedEmails);
+  return createdUser;
 }

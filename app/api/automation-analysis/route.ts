@@ -1,5 +1,6 @@
 import { after, NextResponse } from "next/server";
 
+import { resolveVerifiedUserIdForSubmittedEmail } from "@/lib/automation/account-association";
 import { triggerAutomationAnalysis } from "@/lib/automation/n8n";
 import { checkRateLimit, getClientIp } from "@/lib/automation/rate-limit";
 import { toPublicAnalysis } from "@/lib/automation/serializers";
@@ -114,6 +115,10 @@ export async function POST(request: Request) {
 
     const recentWindowStart = new Date(Date.now() - DEDUPLICATION_WINDOW_MS);
 
+    const authenticatedUserId = await resolveVerifiedUserIdForSubmittedEmail(
+      emailCheck.email
+    );
+
     const existingLead = await prisma.automationAnalysisLead.findFirst({
       where: {
         email: emailCheck.email,
@@ -131,6 +136,13 @@ export async function POST(request: Request) {
         existingLead.analysisStatus === "PROCESSING" ||
         existingLead.analysisStatus === "COMPLETED"
       ) {
+        if (authenticatedUserId && existingLead.userId === null) {
+          await prisma.automationAnalysisLead.updateMany({
+            where: { id: existingLead.id, userId: null },
+            data: { userId: authenticatedUserId },
+          });
+        }
+
         return NextResponse.json(
           {
             analysis: toPublicAnalysis(existingLead),
@@ -149,6 +161,9 @@ export async function POST(request: Request) {
             existingLead.marketingConsent || marketingConsent,
           analysisStatus: "PENDING",
           errorMessage: null,
+          ...(authenticatedUserId && existingLead.userId === null
+            ? { userId: authenticatedUserId }
+            : {}),
         },
       });
 
@@ -167,6 +182,7 @@ export async function POST(request: Request) {
 
     const lead = await prisma.automationAnalysisLead.create({
       data: {
+        userId: authenticatedUserId,
         email: emailCheck.email,
         websiteUrl: urlVerification.resolvedUrl,
         marketingConsent,

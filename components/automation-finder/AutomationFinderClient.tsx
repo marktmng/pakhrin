@@ -1,5 +1,6 @@
 "use client";
 
+import { useUser } from "@clerk/nextjs";
 import { motion } from "framer-motion";
 import {
   AlertTriangle,
@@ -47,6 +48,8 @@ const processingSteps = [
 export default function AutomationFinderClient({
   initialAnalysis = null,
 }: AutomationFinderClientProps) {
+  const { isSignedIn } = useUser();
+
   const [websiteUrl, setWebsiteUrl] = useState(
     initialAnalysis?.websiteUrl ?? ""
   );
@@ -194,7 +197,7 @@ export default function AutomationFinderClient({
         } else {
           setSubmitError(
             data.error ||
-              "We could not start your analysis right now. Please try again."
+            "We could not start your analysis right now. Please try again."
           );
         }
         return;
@@ -354,11 +357,10 @@ export default function AutomationFinderClient({
                       aria-describedby={
                         fieldErrors.websiteUrl ? "websiteUrl-error" : undefined
                       }
-                      className={`h-14 w-full rounded-2xl border bg-black/35 pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-white/30 focus:bg-black/50 ${
-                        fieldErrors.websiteUrl
+                      className={`h-14 w-full rounded-2xl border bg-black/35 pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-white/30 focus:bg-black/50 ${fieldErrors.websiteUrl
                           ? "border-red-400/60 focus:border-red-400"
                           : "border-white/10 focus:border-[#B68A2D]"
-                      }`}
+                        }`}
                     />
                   </div>
 
@@ -405,11 +407,10 @@ export default function AutomationFinderClient({
                       aria-describedby={
                         fieldErrors.email ? "email-error" : undefined
                       }
-                      className={`h-14 w-full rounded-2xl border bg-black/35 pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-white/30 focus:bg-black/50 ${
-                        fieldErrors.email
+                      className={`h-14 w-full rounded-2xl border bg-black/35 pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-white/30 focus:bg-black/50 ${fieldErrors.email
                           ? "border-red-400/60 focus:border-red-400"
                           : "border-white/10 focus:border-[#B68A2D]"
-                      }`}
+                        }`}
                     />
                   </div>
 
@@ -522,16 +523,47 @@ export default function AutomationFinderClient({
                 </span>
               </p>
 
-              <div className="mx-auto mt-4 inline-flex items-center gap-2 rounded-full border border-[#B68A2D]/25 bg-[#B68A2D]/10 px-4 py-1.5 text-xs font-medium text-[#EFDAAD]">
-                <Clock className="h-3.5 w-3.5 text-[#B68A2D]" />
-                <span>Estimated time: 3–5 minutes</span>
-              </div>
+              <div className="mx-auto mt-5 max-w-xl space-y-3 rounded-2xl border border-[#B68A2D]/25 bg-black/30 p-5 text-left text-sm leading-relaxed text-white/75">
+                <p className="font-medium text-[#EFDAAD]">
+                  Your business automation analysis may take 3–5 minutes to
+                  complete.
+                </p>
+                <p>
+                  If your results aren&apos;t ready yet, please sign up or log
+                  with same email in to your Pakhreen account and check your dashboard later.
+                  Your analysis will be saved automatically and will be
+                  available there once processing is complete.
+                </p>
+                <p className="text-white/60">Thank you for your patience!</p>
 
-              <p className="mx-auto mt-3 max-w-lg text-xs leading-relaxed text-white/55 md:text-sm">
-                Our AI is conducting a thorough review of your website to craft
-                tailored automation recommendations. Please keep this page open
-                while we prepare your report.
-              </p>
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  {isSignedIn ? (
+                    <Link
+                      href="/dashboard"
+                      className="inline-flex items-center gap-2 rounded-xl border border-[#B68A2D] bg-[#B68A2D] px-4 py-2 text-xs font-semibold text-[#0E120E] transition hover:bg-[#EFDAAD]"
+                    >
+                      <span>View in Dashboard</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  ) : (
+                    <>
+                      <Link
+                        href="/sign-up"
+                        className="inline-flex items-center gap-2 rounded-xl border border-[#B68A2D] bg-[#B68A2D] px-4 py-2 text-xs font-semibold text-[#0E120E] transition hover:bg-[#EFDAAD]"
+                      >
+                        <span>Sign Up</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                      <Link
+                        href="/sign-in"
+                        className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-medium text-white transition hover:border-[#B68A2D]/50 hover:text-[#EFDAAD]"
+                      >
+                        <span>Log In</span>
+                      </Link>
+                    </>
+                  )}
+                </div>
+              </div>
 
               {dedupNotice && (
                 <p className="mt-2 text-xs text-[#B68A2D]/85">
@@ -546,16 +578,14 @@ export default function AutomationFinderClient({
                   return (
                     <div
                       key={step}
-                      className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm transition ${
-                        isActive
+                      className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm transition ${isActive
                           ? "border-[#B68A2D]/25 bg-[#B68A2D]/10 text-white"
                           : "border-white/5 bg-black/20 text-white/45"
-                      }`}
+                        }`}
                     >
                       <span
-                        className={`h-2 w-2 rounded-full ${
-                          isActive ? "bg-[#B68A2D] animate-pulse" : "bg-white/25"
-                        }`}
+                        className={`h-2 w-2 rounded-full ${isActive ? "bg-[#B68A2D] animate-pulse" : "bg-white/25"
+                          }`}
                       />
                       <span>{step}</span>
                     </div>

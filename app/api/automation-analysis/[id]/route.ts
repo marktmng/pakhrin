@@ -1,5 +1,10 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 
+import {
+  processAutomationQueue,
+  recoverStaleProcessingLeads,
+  STALE_PROCESSING_TIMEOUT_MS,
+} from "@/lib/automation/n8n";
 import { checkRateLimit, getClientIp } from "@/lib/automation/rate-limit";
 import { toPublicAnalysis } from "@/lib/automation/serializers";
 import { prisma } from "@/lib/prisma";
@@ -41,7 +46,7 @@ export async function GET(
       );
     }
 
-    const lead = await prisma.automationAnalysisLead.findUnique({
+    let lead = await prisma.automationAnalysisLead.findUnique({
       where: { id },
     });
 
@@ -50,6 +55,23 @@ export async function GET(
         { error: "Analysis record not found." },
         { status: 404 }
       );
+    }
+
+    if (
+      lead.analysisStatus === "PROCESSING" &&
+      Date.now() - lead.updatedAt.getTime() > STALE_PROCESSING_TIMEOUT_MS
+    ) {
+      await recoverStaleProcessingLeads();
+      after(async () => {
+        await processAutomationQueue();
+      });
+
+      const refreshed = await prisma.automationAnalysisLead.findUnique({
+        where: { id },
+      });
+      if (refreshed) {
+        lead = refreshed;
+      }
     }
 
     return NextResponse.json(

@@ -1,9 +1,14 @@
 import type { Prisma } from "@prisma/client";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 
-import { verifyIncomingN8nRequest } from "@/lib/automation/n8n";
+import {
+  processAutomationQueue,
+  verifyIncomingN8nRequest,
+} from "@/lib/automation/n8n";
 import { validateN8nSuccessPayload } from "@/lib/automation/validation";
 import { prisma } from "@/lib/prisma";
+
+export const maxDuration = 300;
 
 export async function POST(request: Request) {
   try {
@@ -70,6 +75,10 @@ export async function POST(request: Request) {
         },
       });
 
+      after(async () => {
+        await processAutomationQueue();
+      });
+
       return NextResponse.json({
         success: true,
         leadId,
@@ -97,6 +106,10 @@ export async function POST(request: Request) {
           validation.data.recommendations as unknown as Prisma.InputJsonValue,
         errorMessage: null,
       },
+    });
+
+    after(async () => {
+      await processAutomationQueue();
     });
 
     return NextResponse.json({
