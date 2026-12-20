@@ -68,7 +68,8 @@ export default function ServicePricing() {
                   border-[#B5892D]/10
                   bg-white/[0.03]
                   p-8
-                  backdrop-blur-xl
+                  backdrop-blur-md
+                  md:backdrop-blur-xl
                   transition-all
                   duration-500
                   hover:border-[#B5892D]/40

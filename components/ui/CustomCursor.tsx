@@ -97,16 +97,17 @@ export default function CustomCursor() {
       );
     };
 
-    const moveCursor = (
-      e: MouseEvent
-    ) => {
-      mouseX.set(e.clientX - 10);
-      mouseY.set(e.clientY - 10);
+    let inspectFrame = 0;
+    let latestX = -100;
+    let latestY = -100;
+
+    const inspectElementUnderCursor = () => {
+      inspectFrame = 0;
 
       const element =
         document.elementFromPoint(
-          e.clientX,
-          e.clientY
+          latestX,
+          latestY
         ) as HTMLElement | null;
 
       if (!element) return;
@@ -195,12 +196,31 @@ export default function CustomCursor() {
       }
     };
 
+    const moveCursor = (
+      e: MouseEvent
+    ) => {
+      latestX = e.clientX;
+      latestY = e.clientY;
+      mouseX.set(e.clientX - 10);
+      mouseY.set(e.clientY - 10);
+
+      if (!inspectFrame) {
+        inspectFrame = window.requestAnimationFrame(
+          inspectElementUnderCursor
+        );
+      }
+    };
+
     window.addEventListener(
       "mousemove",
-      moveCursor
+      moveCursor,
+      { passive: true }
     );
 
     return () => {
+      if (inspectFrame) {
+        window.cancelAnimationFrame(inspectFrame);
+      }
       window.removeEventListener(
         "mousemove",
         moveCursor

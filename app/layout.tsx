@@ -1,6 +1,6 @@
 import { ClerkProvider } from "@clerk/nextjs";
-import type { Metadata } from "next";
-import { preload } from "react-dom";
+import type { Metadata, Viewport } from "next";
+import { preconnect, preload } from "react-dom";
 
 import "./globals.css";
 
@@ -43,6 +43,12 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0E120E",
+};
+
 export default function RootLayout({
   children,
 }: {
@@ -51,6 +57,10 @@ export default function RootLayout({
   preload("/fonts/inter/inter-latin.woff2", {
     as: "font",
     type: "font/woff2",
+    crossOrigin: "anonymous",
+  });
+
+  preconnect("https://pub-eab1a46333574948b55182f6d86cdd87.r2.dev", {
     crossOrigin: "anonymous",
   });
 

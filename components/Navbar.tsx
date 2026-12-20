@@ -1,5 +1,7 @@
 "use client";
 
+import darkLogo from "@/public/assets/darkLogo.png";
+import goldLogo from "@/public/assets/goldLogo.png";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
@@ -26,6 +28,9 @@ export default function Navbar() {
 
   useEffect(() => {
     let frame = 0;
+    const lightSections = Array.from(
+      document.querySelectorAll("[data-navbar-theme='light']")
+    );
 
     const updateNavState = () => {
       frame = 0;
@@ -37,19 +42,16 @@ export default function Navbar() {
         setScrolled(nextScrolled);
       }
 
-      const lightSections = document.querySelectorAll(
-        "[data-navbar-theme='light']"
-      );
-
       let isLight = false;
 
-      lightSections.forEach((section) => {
-        const rect = section.getBoundingClientRect();
+      for (let i = 0; i < lightSections.length; i++) {
+        const rect = lightSections[i].getBoundingClientRect();
 
         if (rect.top <= 120 && rect.bottom >= 120) {
           isLight = true;
+          break;
         }
-      });
+      }
 
       if (isLight !== lightSectionRef.current) {
         lightSectionRef.current = isLight;
@@ -76,7 +78,7 @@ export default function Navbar() {
 
       window.removeEventListener("scroll", handleScroll);
     };
-  }, []);
+  }, [pathname]);
 
   return (
     <motion.nav
@@ -93,7 +95,7 @@ export default function Navbar() {
           scrolled
             ? `
               h-[85px]
-              backdrop-blur-xl
+              backdrop-blur-md md:backdrop-blur-xl
               border-b
               shadow-[0_8px_30px_rgba(0,0,0,0.15)]
               ${
@@ -139,12 +141,13 @@ export default function Navbar() {
 
               {/* Dark Logo */}
               <Image
-                src="/assets/darkLogo.png"
+                src={darkLogo}
                 alt="Pakhrin Logo"
                 width={170}
                 height={55}
                 sizes="170px"
-                priority
+                quality={90}
+                preload
                 className="
                   absolute inset-0
                   w-[85%]
@@ -157,25 +160,15 @@ export default function Navbar() {
               />
 
               {/* Gold Blend */}
-              <motion.div
-                animate={{
-                  opacity: [0.2, 0.85, 0.2],
-                  scale: [1, 1.01, 1],
-                }}
-                transition={{
-                  duration: 5,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                className="absolute inset-0"
-              >
+              <div className="absolute inset-0 animate-logo-pulse">
                 <Image
-                  src="/assets/goldLogo.png"
+                  src={goldLogo}
                   alt="Pakhrin Gold Logo"
                   width={170}
                   height={55}
                   sizes="170px"
-                  priority
+                  quality={90}
+                  preload
                   className="
                     absolute inset-0
                     w-[85%]
@@ -187,19 +180,12 @@ export default function Navbar() {
                     mix-blend-screen
                   "
                 />
-              </motion.div>
+              </div>
 
               {/* Shine Sweep */}
-              <motion.div
-                animate={{
-                  x: ["-180%", "250%"],
-                }}
-                transition={{
-                  duration: 4,
-                  repeat: Infinity,
-                  ease: "linear",
-                }}
+              <div
                 className="
+                  animate-logo-shine
                   absolute
                   top-0
                   left-0
@@ -209,7 +195,6 @@ export default function Navbar() {
                   from-transparent
                   via-white/20
                   to-transparent
-                  skew-x-[-20deg]
                 "
               />
 

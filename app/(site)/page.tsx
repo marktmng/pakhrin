@@ -1,5 +1,6 @@
 "use client";
 
+import SmartVideo from "@/components/ui/SmartVideo";
 import SplittingText from "@/components/ui/splitting-text";
 import {
   motion,
@@ -81,11 +82,8 @@ export default function Home() {
   return (
     <div className="flex flex-col w-full overflow-hidden bg-[#0E120E]">
       {/* HERO */}
-      <motion.section
+      <section
         ref={heroRef}
-        variants={fadeUp}
-        initial="hidden"
-        animate="show"
         className="w-full min-h-screen flex flex-col justify-center px-7 md:px-20 relative text-[#B68A2D]"
       >
         <div className="w-full flex flex-col lg:flex-row justify-between lg:items-center gap-12 lg:gap-16">
@@ -96,7 +94,7 @@ export default function Home() {
               opacity,
               y,
             }}
-            className="max-w-5xl"
+            className="max-w-5xl will-change-transform"
           >
             <h1 className="text-5xl md:text-8xl font-bold leading-[0.95] tracking-tight overflow-hidden">
               <SplittingText
@@ -107,7 +105,7 @@ export default function Home() {
                 ]}
                 type="lines"
                 inView
-                delay={200}
+                delay={0}
               />
             </h1>
 
@@ -225,18 +223,13 @@ export default function Home() {
             ↓
           </button>
         </div>
-      </motion.section>
+      </section>
 
       {/* VIDEO BANNER */}
       <section className="relative w-full h-[70vh] md:h-[92vh] overflow-hidden bg-[#0E120E]">
         {/* VIDEO */}
-        <video
+        <SmartVideo
           src="https://pub-eab1a46333574948b55182f6d86cdd87.r2.dev/hero-video/pakhreen-video.mp4"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
           className="
             absolute
             inset-0
@@ -267,13 +260,13 @@ export default function Home() {
         {/* GLOW */}
         <div
           className="
+            pointer-events-none
             absolute
             top-[-20%]
             left-[-10%]
             w-[600px]
             h-[600px]
-            bg-[#B68A2D]/10
-            blur-[140px]
+            bg-[radial-gradient(circle,rgba(182,138,45,0.14)_0%,transparent_70%)]
             rounded-full
           "
         />
@@ -388,7 +381,7 @@ export default function Home() {
         viewport={{
           once: true,
         }}
-        className="w-full text-[#B68A2D] py-24 px-6 md:px-20"
+        className="cv-auto w-full text-[#B68A2D] py-24 px-6 md:px-20"
       >
         <div className="text-center mb-20">
           <h2 className="text-4xl md:text-5xl font-bold tracking-tight">

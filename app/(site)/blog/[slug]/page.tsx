@@ -270,7 +270,7 @@ export default async function BlogDetail({
         {blog.coverImage && (
           <div className="relative mb-20">
             {/* GLOW */}
-            <div className="absolute inset-0 rounded-[2.5rem] bg-[#b88a2f]/10 blur-[70px]" />
+            <div className="pointer-events-none absolute -inset-6 rounded-[2.5rem] bg-[radial-gradient(circle,rgba(184,138,47,0.14)_0%,transparent_70%)]" />
 
             <div
               className="
@@ -291,6 +291,9 @@ export default async function BlogDetail({
                 alt={blog.title}
                 width={1600}
                 height={900}
+                preload
+                fetchPriority="high"
+                quality={90}
                 sizes="(min-width: 1280px) 1024px, (min-width: 768px) 90vw, 100vw"
                 className="
                   max-h-[720px]
@@ -305,7 +308,7 @@ export default async function BlogDetail({
         {/* ARTICLE */}
         <div className="relative mx-auto max-w-5xl">
           {/* SIDE GLOW */}
-          <div className="absolute -left-20 top-20 h-[20rem] w-[20rem] rounded-full bg-[#b88a2f]/10 blur-[120px]" />
+          <div className="pointer-events-none absolute -left-20 top-20 h-[20rem] w-[20rem] rounded-full bg-[radial-gradient(circle,rgba(184,138,47,0.14)_0%,transparent_70%)]" />
 
           <article
             className="
@@ -317,7 +320,8 @@ export default async function BlogDetail({
               bg-[rgba(255,255,255,0.03)]
               p-6
               shadow-[0_20px_80px_rgba(0,0,0,0.35)]
-              backdrop-blur-2xl
+              backdrop-blur-md
+              md:backdrop-blur-2xl
               md:p-12
               lg:p-16
             "

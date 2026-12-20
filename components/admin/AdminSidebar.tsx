@@ -1,5 +1,7 @@
 "use client";
 
+import darkLogo from "@/public/assets/darkLogo.png";
+import goldLogo from "@/public/assets/goldLogo.png";
 import Image from "next/image";
 
 import {
@@ -120,45 +122,30 @@ export default function AdminSidebar({
                   className="relative h-[40px] w-full overflow-hidden"
                 >
                   <Image
-                    src="/assets/darkLogo.png"
+                    src={darkLogo}
                     alt="Pakhreen"
                     fill
                     sizes="256px"
-                    priority
+                    quality={90}
+                    preload
                     className="object-contain object-left"
                   />
 
-                  <motion.div
-                    animate={{
-                      opacity: [0.25, 0.9, 0.25],
-                    }}
-                    transition={{
-                      duration: 4,
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                    }}
-                    className="absolute inset-0"
-                  >
+                  <div className="absolute inset-0 animate-logo-pulse-sidebar">
                     <Image
-                      src="/assets/goldLogo.png"
+                      src={goldLogo}
                       alt="Pakhreen"
                       fill
                       sizes="256px"
-                      priority
+                      quality={90}
+                      preload
                       className="object-contain object-left"
                     />
-                  </motion.div>
+                  </div>
 
-                  <motion.div
-                    animate={{
-                      x: ["-100%", "300%"],
-                    }}
-                    transition={{
-                      duration: 3.5,
-                      repeat: Infinity,
-                      ease: "linear",
-                    }}
+                  <div
                     className="
+                      animate-logo-shine-sidebar
                       absolute
                       inset-y-0
                       w-20
@@ -166,7 +153,6 @@ export default function AdminSidebar({
                       from-transparent
                       via-white/20
                       to-transparent
-                      skew-x-[-20deg]
                     "
                   />
                 </motion.div>
