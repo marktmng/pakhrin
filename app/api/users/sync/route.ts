@@ -1,4 +1,8 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
+import {
+  associateGuestAnalysesForUser,
+  getVerifiedClerkEmails,
+} from "@/lib/automation/account-association";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 
@@ -31,6 +35,8 @@ export async function POST() {
     );
   }
 
+  const verifiedEmails = getVerifiedClerkEmails(clerkUser);
+
   const existingUser =
     await prisma.user.findUnique({
       where: {
@@ -39,6 +45,7 @@ export async function POST() {
     });
 
   if (existingUser) {
+    await associateGuestAnalysesForUser(existingUser.id, verifiedEmails);
     return NextResponse.json(existingUser);
   }
 
@@ -62,6 +69,8 @@ export async function POST() {
         role,
       },
     });
+
+  await associateGuestAnalysesForUser(user.id, verifiedEmails);
 
   return NextResponse.json(user);
 }
