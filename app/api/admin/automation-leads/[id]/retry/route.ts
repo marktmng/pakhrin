@@ -5,7 +5,7 @@ import { triggerAutomationAnalysis } from "@/lib/automation/n8n";
 import { toAdminLead } from "@/lib/automation/serializers";
 import { prisma } from "@/lib/prisma";
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 export async function POST(
   _request: NextRequest,

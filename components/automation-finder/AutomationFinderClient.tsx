@@ -7,6 +7,7 @@ import {
   Bot,
   Building2,
   CheckCircle2,
+  Clock,
   Globe,
   Loader2,
   Mail,
@@ -34,8 +35,8 @@ interface FieldErrors {
   email?: string;
 }
 
-const POLL_INTERVAL_MS = 2500;
-const MAX_POLL_ATTEMPTS = 40;
+const POLL_INTERVAL_MS = 3000;
+const MAX_POLL_ATTEMPTS = 120;
 
 const processingSteps = [
   "Verifying website accessibility and structure",
@@ -482,6 +483,10 @@ export default function AutomationFinderClient({
                     <Bot className="h-3.5 w-3.5 text-[#B68A2D]/80" />
                     3 tailored recommendations
                   </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Clock className="h-3.5 w-3.5 text-[#B68A2D]/80" />
+                    Typically takes 3–5 minutes
+                  </span>
                 </div>
               </form>
             </div>
@@ -517,6 +522,17 @@ export default function AutomationFinderClient({
                 </span>
               </p>
 
+              <div className="mx-auto mt-4 inline-flex items-center gap-2 rounded-full border border-[#B68A2D]/25 bg-[#B68A2D]/10 px-4 py-1.5 text-xs font-medium text-[#EFDAAD]">
+                <Clock className="h-3.5 w-3.5 text-[#B68A2D]" />
+                <span>Estimated time: 3–5 minutes</span>
+              </div>
+
+              <p className="mx-auto mt-3 max-w-lg text-xs leading-relaxed text-white/55 md:text-sm">
+                Our AI is conducting a thorough review of your website to craft
+                tailored automation recommendations. Please keep this page open
+                while we prepare your report.
+              </p>
+
               {dedupNotice && (
                 <p className="mt-2 text-xs text-[#B68A2D]/85">
                   Resuming your existing analysis request.
@@ -550,8 +566,8 @@ export default function AutomationFinderClient({
               {pollTimedOut && (
                 <div className="mt-6 rounded-2xl border border-amber-400/25 bg-amber-500/10 p-4 text-sm text-amber-200">
                   <p>
-                    This analysis is taking slightly longer than usual. You can
-                    check the latest status below.
+                    This analysis is taking longer than the usual 3–5 minutes.
+                    You can check the latest status below.
                   </p>
                   <button
                     type="button"
