@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { signWebhookPayload } from "@/lib/automation/n8n";
 import { prisma } from "@/lib/prisma";
 
 export async function POST(request: Request) {
@@ -21,42 +22,56 @@ export async function POST(request: Request) {
 
     console.log("✅ Lead saved:", lead.id);
 
-    // Send inquiry to Make.com
+    // Send inquiry to n8n
     try {
-      console.log("🌐 MAKE_CONTACT_WEBHOOK:", process.env.MAKE_CONTACT_WEBHOOK);
+      const webhookUrl = process.env.N8N_CONTACT_WEBHOOK?.trim();
+      const webhookSecret = process.env.N8N_WEBHOOK_SECRET?.trim();
 
-      if (!process.env.MAKE_CONTACT_WEBHOOK) {
-        throw new Error("MAKE_CONTACT_WEBHOOK environment variable is missing.");
+      console.log("🌐 N8N_CONTACT_WEBHOOK:", webhookUrl);
+
+      if (!webhookUrl) {
+        throw new Error("N8N_CONTACT_WEBHOOK environment variable is missing.");
       }
 
-      const response = await fetch(process.env.MAKE_CONTACT_WEBHOOK, {
+      if (!webhookSecret) {
+        throw new Error("N8N_WEBHOOK_SECRET environment variable is missing.");
+      }
+
+      const rawBody = JSON.stringify({
+        id: lead.id,
+        firstName: lead.firstName,
+        lastName: lead.lastName,
+        email: lead.email,
+        phone: lead.phone,
+        description: lead.description,
+        submittedAt: lead.createdAt,
+      });
+
+      const signature = signWebhookPayload(rawBody, webhookSecret);
+
+      const response = await fetch(webhookUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "X-Webhook-Secret": webhookSecret,
+          Authorization: `Bearer ${webhookSecret}`,
+          "X-Pakhreen-Signature": signature,
         },
-        body: JSON.stringify({
-          id: lead.id,
-          firstName: lead.firstName,
-          lastName: lead.lastName,
-          email: lead.email,
-          phone: lead.phone,
-          description: lead.description,
-          submittedAt: lead.createdAt,
-        }),
+        body: rawBody,
       });
 
-      console.log("📨 Make response status:", response.status);
+      console.log("📨 n8n response status:", response.status);
 
       const responseText = await response.text();
-      console.log("📨 Make response body:", responseText);
+      console.log("📨 n8n response body:", responseText);
 
       if (!response.ok) {
-        console.error("❌ Make webhook returned an error.");
+        console.error("❌ n8n webhook returned an error.");
       } else {
-        console.log("✅ Successfully sent to Make.");
+        console.log("✅ Successfully sent to n8n.");
       }
     } catch (error) {
-      console.error("❌ Failed to send inquiry to Make:", error);
+      console.error("❌ Failed to send inquiry to n8n:", error);
     }
 
     return NextResponse.json(lead, {
